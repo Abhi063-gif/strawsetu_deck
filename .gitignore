@@ -1,0 +1,10 @@
+node_modules/
+package.json
+package-lock.json
+gen.js
+model.js
+bmc.html
+p1.png
+*.xlsx
+*.pdf
+StrawSetu cost and cash-flow dashboard.html

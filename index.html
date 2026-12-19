@@ -1,0 +1,1385 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>StrawSetu cost and cash-flow dashboard</title>
+<meta name="claude:search" content="Interactive dashboard for a farm-to-factory biomass business's year-one cost and cash-flow model. Change selling price, storage loss, carbon income and payment timing to see working-capital needs, margins and break-even update live. Built from the StrawSetu workbook.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Inter:wght@400..700&display=swap">
+<style>
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: light;
+  --paper: #F4F5F0; --card: #FBFBF8; --ink: #14201A; --ink-2: #4B5B51; --rule: #D3DACF;
+  --forest: #2E4D3A; --ember: #B5472E; --straw: #E0A526; --sage: #8BA58C;
+  --tint-pos: rgba(46, 77, 58, 0.13); --tint-neg: rgba(181, 71, 46, 0.13); --focus: #14201A;
+  --c-iot: #DC8C74; --c-deliv: #7E3320; --c-team: #8D978F; --c-int: #3A2119; --c-equity: #5F6B63;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #0F1813; --card: #131F18; --ink: #E6EEE7; --ink-2: #AAB8AE; --rule: #2A3A30;
+    --forest: #7DB38C; --ember: #EC7F62; --straw: #E9B844; --sage: #8DAF93;
+    --tint-pos: rgba(125, 179, 140, 0.16); --tint-neg: rgba(236, 127, 98, 0.18); --focus: #E6EEE7;
+    --c-iot: #F2A58E; --c-deliv: #C25F45; --c-team: #7F8B83; --c-int: #F4E7E1; --c-equity: #A9B5AD;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0F1813; --card: #131F18; --ink: #E6EEE7; --ink-2: #AAB8AE; --rule: #2A3A30;
+  --forest: #7DB38C; --ember: #EC7F62; --straw: #E9B844; --sage: #8DAF93;
+  --tint-pos: rgba(125, 179, 140, 0.16); --tint-neg: rgba(236, 127, 98, 0.18); --focus: #E6EEE7;
+  --c-iot: #F2A58E; --c-deliv: #C25F45; --c-team: #7F8B83; --c-int: #F4E7E1; --c-equity: #A9B5AD;
+}
+html { scroll-padding-top: env(safe-area-inset-top, 0px); }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 15px/1.5 Inter, Arial, sans-serif; }
+*, *::before, *::after { box-sizing: border-box; }
+h1, h2, h3, p { margin: 0; }
+h1 { font: 600 30px/1.1 Fraunces, Georgia, serif; font-variation-settings: "opsz" 48; letter-spacing: -0.01em; }
+h2 { font: 600 24px/1.2 Fraunces, Georgia, serif; font-variation-settings: "opsz" 36; }
+h3 { font: 600 14px/1.3 Inter, Arial, sans-serif; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.num, .tabular { font-variant-numeric: tabular-nums; }
+
+.masthead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; padding: 28px 32px 24px; max-width: 1400px; margin: 0 auto; border-bottom: 1px solid var(--rule); }
+.masthead p { color: var(--ink-2); margin-top: 6px; }
+.masthead-actions { display: flex; align-items: center; gap: 16px; }
+.saved { font-size: 13px; color: var(--ink-2); }
+.saved:empty { display: none; }
+.btn { padding: 8px 14px; border: 1px solid var(--ink); border-radius: 8px; background: transparent; cursor: pointer; font-size: 14px; }
+.btn:hover { background: var(--ink); color: var(--paper); }
+
+.layout { display: grid; grid-template-columns: minmax(290px, 340px) minmax(0, 1fr); gap: 56px; max-width: 1400px; margin: 0 auto; padding: 32px 32px 72px; }
+.rail { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; padding-right: 28px; border-right: 1px solid var(--rule); scrollbar-width: thin; }
+.rail-title { font: 600 20px/1.2 Fraunces, Georgia, serif; font-variation-settings: "opsz" 24; }
+.presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 4px; }
+.preset { padding: 6px 10px; border: 1px solid var(--rule); border-radius: 999px; background: transparent; cursor: pointer; font-size: 13px; }
+.preset[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+.group { padding-top: 22px; }
+.group > h3 { color: var(--ink); margin-bottom: 4px; font-size: 15px; }
+.field { padding: 12px 0 14px; border-top: 1px solid var(--rule); }
+.field-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.field-head label { font-weight: 600; font-size: 14px; line-height: 1.3; }
+.src { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
+.src.deck { color: var(--forest); font-weight: 600; }
+.field-body { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+.field-body input[type="range"] { flex: 1 1 110px; min-width: 90px; accent-color: var(--forest); }
+.field-body input[type="number"], .field-body select, .timing input { width: 112px; padding: 7px 9px; background: var(--card); border: 1px solid var(--rule); border-radius: 6px; font-variant-numeric: tabular-nums; }
+.unit { font-size: 13px; color: var(--ink-2); flex-basis: 100%; }
+.timing-block { padding: 12px 0 14px; border-top: 1px solid var(--rule); }
+.timing-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+.timing-grid label { display: block; font-size: 12px; color: var(--ink-2); margin-bottom: 2px; }
+.timing-grid input { width: 100%; padding: 5px 4px; font-size: 13px; text-align: right; }
+.share-total { font-size: 13px; margin-top: 8px; color: var(--ink-2); }
+.share-total.bad { color: var(--ember); font-weight: 600; }
+.messages { margin-top: 16px; font-size: 14px; }
+.messages p { padding: 8px 10px; border-left: 3px solid var(--ember); background: var(--tint-neg); border-radius: 0 6px 6px 0; margin-bottom: 8px; }
+.messages p.warn { border-left-color: var(--straw); background: transparent; color: var(--ink-2); }
+
+.main { min-width: 0; }
+.statement { font: 500 clamp(26px, 3.2vw, 38px)/1.18 Fraunces, Georgia, serif; font-variation-settings: "opsz" 60; max-width: 36ch; }
+.season-wrap { margin-top: 28px; overflow-x: auto; padding-bottom: 2px; }
+.season-wrap .label { font-size: 13px; color: var(--ink-2); margin-bottom: 8px; }
+.season { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; list-style: none; margin: 0; padding: 0; }
+.season li { padding: 9px 4px 10px; border-radius: 6px; text-align: center; font-variant-numeric: tabular-nums; }
+.season li.pos { background: var(--tint-pos); }
+.season li.neg { background: var(--tint-neg); }
+.season .m { display: block; font-size: 12px; color: var(--ink-2); }
+.season .v { display: block; font-size: 13px; font-weight: 600; margin-top: 2px; }
+.season li.trough { box-shadow: inset 0 0 0 2px var(--ink); }
+.season li.trough .v { color: var(--ink); }
+
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 36px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
+.kpi { padding: 20px 20px 22px; }
+.kpi + .kpi { border-left: 1px solid var(--rule); }
+.kpi:first-child { padding-left: 0; }
+.kpi .k { font-size: 14px; color: var(--ink-2); }
+.kpi .v { font: 600 34px/1.1 Fraunces, Georgia, serif; font-variation-settings: "opsz" 48; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.kpi .s { font-size: 13px; color: var(--ink-2); margin-top: 8px; }
+
+.block { padding-top: 48px; }
+.block-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 32px; padding-top: 24px; border-top: 1px solid var(--rule); }
+.note { font-size: 14px; color: var(--ink-2); max-width: 58ch; }
+.chart-box { position: relative; height: 340px; margin-top: 18px; }
+.chart-box.short { height: 300px; }
+.chart-box.tall { height: 470px; }
+.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
+.split > div { min-width: 0; }
+.split h3 { margin-bottom: 4px; }
+
+.heat { width: 100%; border-collapse: collapse; margin-top: 16px; font-variant-numeric: tabular-nums; font-size: 14px; }
+.heat caption { text-align: left; font-size: 13px; color: var(--ink-2); padding-bottom: 8px; caption-side: top; }
+.heat th { font-weight: 600; font-size: 13px; color: var(--ink-2); padding: 6px 4px; text-align: center; }
+.heat th[scope="row"] { text-align: left; }
+.heat td { padding: 3px; }
+.heat td button { width: 100%; padding: 11px 6px; border: 2px solid transparent; border-radius: 6px; cursor: pointer; font-variant-numeric: tabular-nums; font-size: 14px; background: none; }
+.heat td button[aria-current="true"] { border-color: var(--ink); font-weight: 700; }
+
+.checks { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; }
+.checks th { text-align: left; font-size: 13px; color: var(--ink-2); font-weight: 600; padding: 0 12px 8px 0; border-bottom: 1px solid var(--rule); }
+.checks td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.checks td.name { font-weight: 600; width: 19%; }
+.checks .status { font-weight: 600; }
+.checks .status.differs { color: var(--ember); }
+.checks .status.ok { color: var(--forest); }
+.checks .status.open { color: var(--ink-2); }
+.foot { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--ink-2); max-width: 90ch; }
+
+@media (max-width: 1080px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi:nth-child(3) { border-left: 0; padding-left: 0; }
+  .kpi:nth-child(n+3) { border-top: 1px solid var(--rule); }
+}
+@media (max-width: 960px) {
+  .layout { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 24px 20px 56px; }
+  .rail { position: static; max-height: none; overflow: visible; padding-right: 0; border-right: 0; border-bottom: 1px solid var(--rule); padding-bottom: 20px; }
+  .split { grid-template-columns: minmax(0, 1fr); }
+  .masthead { padding: 24px 20px 20px; }
+  .main { order: 1; }
+  .rail { order: 2; }
+}
+@media (max-width: 640px) {
+  .season { grid-template-columns: repeat(12, 60px); width: max-content; }
+  .season .m { font-size: 11px; }
+  .season .v { font-size: 12px; }
+  .timing-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .kpis { grid-template-columns: minmax(0, 1fr); }
+  .kpi + .kpi, .kpi:nth-child(n+3) { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); }
+  .chart-box, .chart-box.short { height: 280px; }
+  .chart-box.tall { height: 420px; }
+  .heat { font-size: 13px; }
+}
+@media print {
+  .rail, .masthead-actions, .presets, button { display: none !important; }
+  .layout { display: block; }
+  body { background: #fff; color: #000; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div>
+    <h1>StrawSetu</h1>
+    <p>Year-1 cost and cash-flow model, October to September</p>
+  </div>
+  <div class="masthead-actions">
+    <p class="saved" id="savedNote" aria-live="polite"></p>
+    <button type="button" class="btn" id="resetBtn">Reset to workbook values</button>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="rail" aria-label="Inputs">
+    <h2 class="rail-title">Inputs</h2>
+    <p class="note">Change any value and every figure updates. Each input shows where its value came from.</p>
+    <div class="presets" role="group" aria-label="Quick scenarios" id="presets"></div>
+    <div id="controls"></div>
+    <section class="timing-block" aria-labelledby="timingTitle">
+      <h3 id="timingTitle">Monthly timing</h3>
+      <p class="note">Share of straw procured, and share of sales dispatched, by month. Each row must total 100%.</p>
+      <h3 class="split-label" style="margin-top:14px">Straw procured</h3>
+      <div class="timing-grid" id="procGrid"></div>
+      <p class="share-total" id="procTotal"></p>
+      <h3 style="margin-top:14px">Sales dispatched</h3>
+      <div class="timing-grid" id="dispGrid"></div>
+      <p class="share-total" id="dispTotal"></p>
+    </section>
+    <div class="messages" id="messages" aria-live="polite"></div>
+  </aside>
+
+  <main class="main" id="main">
+    <section aria-labelledby="answerTitle">
+      <h2 id="answerTitle" class="visually-hidden">The answer</h2>
+      <p class="statement" id="statement" aria-live="polite"></p>
+      <div class="season-wrap">
+        <p class="label">Closing cash at each month end, ₹ lakh</p>
+        <ol class="season" id="season" aria-label="Closing cash by month"></ol>
+      </div>
+    </section>
+
+    <section class="kpis" id="kpis" aria-label="Key figures"></section>
+
+    <section class="block" aria-labelledby="cashTitle">
+      <div class="block-head">
+        <h2 id="cashTitle">Cash through the season</h2>
+        <p class="note">Bars show each month's net cash flow. The line shows the balance carried forward. Below zero, the business has to borrow or raise funds.</p>
+      </div>
+      <div class="chart-box"><canvas id="cashChart" role="img" aria-label="Monthly net cash flow bars and closing cash line, October to September"></canvas></div>
+    </section>
+
+    <section class="block" aria-labelledby="flowTitle">
+      <div class="block-head">
+        <h2 id="flowTitle">Money in and money out</h2>
+        <p class="note">Inflows rise above the line and outflows fall below it, stacked by month. Click a legend item to hide it.</p>
+      </div>
+      <div class="chart-box"><canvas id="flowChart" role="img" aria-label="Stacked monthly cash inflows above zero and outflows below zero"></canvas></div>
+    </section>
+
+    <section class="block" aria-labelledby="stockTitle">
+      <div class="block-head">
+        <h2 id="stockTitle">Stock on hand</h2>
+        <p class="note" id="stockNote"></p>
+      </div>
+      <div class="chart-box short"><canvas id="stockChart" role="img" aria-label="Tonnes procured and dispatched by month, with stock held at month end"></canvas></div>
+    </section>
+
+    <section class="block" aria-labelledby="wfTitle">
+      <div class="block-head">
+        <h2 id="wfTitle">What one tonne earns</h2>
+        <p class="note" id="wfNote"></p>
+      </div>
+      <div class="chart-box tall"><canvas id="wfChart" role="img" aria-label="Waterfall from selling price to net margin per tonne, in rupees"></canvas></div>
+    </section>
+
+    <section class="block" aria-labelledby="moveTitle">
+      <div class="block-head">
+        <h2 id="moveTitle">What moves the margin</h2>
+        <p class="note">Change in net margin per tonne against the current case, from the workbook's own scenarios. The buyer-delay bar uses one month of interest, as the workbook does; see the checks below.</p>
+      </div>
+      <div class="chart-box"><canvas id="torChart" role="img" aria-label="Change in net margin per tonne for each scenario"></canvas></div>
+    </section>
+
+    <section class="block" aria-labelledby="sensTitle">
+      <div class="block-head">
+        <h2 id="sensTitle">Sensitivity</h2>
+        <p class="note">Each cell recalculates from the current inputs. Click a cell to make its price and loss, or its volume, the live case. The outlined cell is the current case.</p>
+      </div>
+      <div id="sensTables"></div>
+    </section>
+
+    <section class="block" aria-labelledby="checksTitle">
+      <div class="block-head">
+        <h2 id="checksTitle">Checks against the workbook</h2>
+        <p class="note">The workbook's sheets count some things two ways. These differences are where that happens. They are not arithmetic errors, but each one changes the answer slightly.</p>
+      </div>
+      <div style="overflow-x:auto"><table class="checks" id="checksTable"></table></div>
+    </section>
+
+    <footer class="foot">
+      <p>Built from StrawSetu_Cost_and_CashFlow_Model.xlsx. The calculations reproduce the workbook's formulas and were checked against it on four different sets of inputs. Figures marked Deck come from the pitch deck as the workbook records them. Estimate values are placeholders to replace with real quotes. Figures are plans and projections, not results.</p>
+    </footer>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script>
+/* StrawSetu Year-1 cost and cash-flow model.
+   A line-for-line port of the workbook's formulas (Assumptions, PerTonne, CashFlow, Sensitivity).
+   Rupee amounts are in ₹. Months run October (1) to September (12). */
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) {
+    module.exports = factory();
+  } else {
+    root.StrawModel = factory();
+  }
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
+
+  var MONTHS = ["Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep"];
+  var DECK_GROSS_MARGIN = 570;
+  var DECK_YEAR1_REVENUE = 27500000;
+  var SENS_LOSSES = [0.04, 0.08, 0.15, 0.25];
+  var SENS_PRICES = [2000, 2200, 2420, 2600, 2800];
+  var SENS_VOLUMES = [2500, 5000, 12500, 25000, 50000];
+
+  // Workbook input values (Assumptions sheet, yellow cells).
+  var DEFAULTS = {
+    price: 2420,          // B6  average selling price, ₹/t
+    soldT: 12500,         // B7  year-1 tonnes sold
+    feeRate: 150,         // B8  buyer storage fee, ₹/t/month
+    feeShare: 0.3,        // B9  share of stock paying the fee
+    carbonGross: 600,     // B10 carbon revenue per tonne sold (gross), ₹/t
+    carbonShare: 0.5,     // B11 share of carbon revenue realised in year 1
+    carbonMonth: 12,      // B12 month carbon income is received (1 = Oct, 12 = Sep)
+    loss: 0.04,           // B14 storage loss rate
+    iotCost: 3500,        // B15 IoT kit rent, ₹/kit/month
+    tPerKit: 275,         // B16 tonnes covered per kit
+    months: 5,            // B17 average months stock is held
+    baling: 700,          // B19 ₹/t
+    collect: 200,         // B20 ₹/t
+    transport: 250,       // B21 ₹/t
+    yard: 120,            // B22 ₹/t
+    insurance: 50,        // B23 ₹/t
+    delivery: 300,        // B24 ₹/t
+    borrowRate: 0.12,     // B26 cost of borrowing, per year
+    deposit: 0.25,        // B27 buyer upfront deposit
+    delay: 1,             // B28 buyer payment delay on the balance, months
+    team: 150000,         // B29 ₹/month
+    platform: 20000,      // B30 ₹/month
+    equity: 0,            // B31 equity or grant received in October, ₹
+    procShare: [0.6, 0.4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],       // row 38
+    dispShare: [0, 0.05, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.05] // row 39
+  };
+
+  function sum(a) {
+    var s = 0;
+    for (var k = 0; k < a.length; k++) { s += a[k]; }
+    return s;
+  }
+
+  // Excel ROUNDUP(x, 0) for the non-negative values this model produces.
+  function roundUp(x) {
+    return Math.max(0, Math.ceil(x - 1e-9));
+  }
+
+  function copyInputs(overrides) {
+    var out = {};
+    var key;
+    for (key in DEFAULTS) {
+      if (Object.prototype.hasOwnProperty.call(DEFAULTS, key)) {
+        out[key] = Array.isArray(DEFAULTS[key]) ? DEFAULTS[key].slice() : DEFAULTS[key];
+      }
+    }
+    if (overrides) {
+      for (key in overrides) {
+        if (Object.prototype.hasOwnProperty.call(overrides, key)) {
+          out[key] = Array.isArray(overrides[key]) ? overrides[key].slice() : overrides[key];
+        }
+      }
+    }
+    return out;
+  }
+
+  // Problems that would make the workbook's formulas misbehave (returned as messages).
+  function validate(inp) {
+    var msgs = [];
+    if (!(inp.soldT > 0)) { msgs.push("Tonnes sold must be above zero."); }
+    if (!(inp.loss >= 0 && inp.loss < 0.9)) { msgs.push("Storage loss must be between 0% and 90%."); }
+    if (!(inp.tPerKit > 0)) { msgs.push("Tonnes per IoT kit must be above zero."); }
+    if (!(inp.months >= 0)) { msgs.push("Months held cannot be negative."); }
+    if (!(inp.delay >= 0 && inp.delay <= 6 && Math.floor(inp.delay) === inp.delay)) {
+      msgs.push("Payment delay must be a whole number of months from 0 to 6.");
+    }
+    if (!(inp.carbonMonth >= 1 && inp.carbonMonth <= 12 && Math.floor(inp.carbonMonth) === inp.carbonMonth)) {
+      msgs.push("Carbon income month must run from 1 (October) to 12 (September).");
+    }
+    if (!(inp.deposit >= 0 && inp.deposit <= 1)) { msgs.push("Buyer deposit must be between 0% and 100%."); }
+    return msgs;
+  }
+
+  function run(overrides) {
+    var i = copyInputs(overrides);
+    var n = 12;
+    var toProcure = i.soldT / (1 - i.loss);                          // B33
+
+    // ---- PerTonne sheet (₹ per tonne sold unless stated) ----
+    var pt = {};
+    pt.baling = i.baling;                                              // B6
+    pt.collect = i.collect;                                            // B7
+    pt.transport = i.transport;                                        // B8
+    pt.yard = i.yard;                                                  // B9
+    pt.insurance = i.insurance;                                        // B10
+    pt.iot = i.iotCost * i.months / i.tPerKit;                         // B11
+    pt.delivery = i.delivery;                                          // B12
+    pt.subtotal = pt.baling + pt.collect + pt.transport + pt.yard + pt.insurance + pt.iot + pt.delivery; // B13
+    pt.lossCost = pt.subtotal / (1 - i.loss) - pt.subtotal;            // B15
+    pt.costSellable = pt.subtotal + pt.lossCost;                       // B16
+    pt.interestWC = pt.subtotal * i.borrowRate * i.months / 12;        // B17
+    pt.totalCost = pt.costSellable + pt.interestWC;                    // B18
+    pt.price = i.price;                                                // B20
+    pt.grossMargin = i.price - pt.totalCost;                           // B21
+    pt.gmPct = pt.grossMargin / i.price;                               // B22
+    pt.deckGM = DECK_GROSS_MARGIN;                                     // B23
+    pt.diffDeck = pt.grossMargin - DECK_GROSS_MARGIN;                  // B24
+    pt.feeIncome = i.feeRate * i.months * i.feeShare;                  // B26
+    pt.carbonIncome = i.carbonGross * i.carbonShare;                   // B27
+    pt.marginIncl = pt.grossMargin + pt.feeIncome + pt.carbonIncome;   // B28
+    pt.overheadPerT = (i.team + i.platform) * 12 / i.soldT;            // B29
+    pt.netMargin = pt.marginIncl - pt.overheadPerT;                    // B30
+    pt.breakEvenPrice = pt.totalCost + pt.overheadPerT;                // B32
+    var beDenom = pt.grossMargin + pt.feeIncome;
+    pt.breakEvenTonnes = beDenom > 0 ? (i.team + i.platform) * 12 / beDenom : null; // B33
+    pt.revenueCheck = i.soldT * i.price;                               // B34
+
+    // ---- CashFlow sheet, monthly ----
+    var added = [], dispatched = [], closingStock = [], kits = [], procured = [], sales = [];
+    var m;
+    for (m = 0; m < n; m++) {
+      added[m] = toProcure * i.procShare[m] * (1 - i.loss);            // row 7
+      dispatched[m] = i.soldT * i.dispShare[m];                        // row 8
+      closingStock[m] = (m === 0 ? 0 : closingStock[m - 1]) + added[m] - dispatched[m]; // row 9
+      kits[m] = roundUp(closingStock[m] / i.tPerKit);                  // row 10
+      procured[m] = toProcure * i.procShare[m];                        // row 11
+      sales[m] = dispatched[m] * i.price;                              // row 13
+    }
+
+    var deposit = [], balance = [], feeIn = [], carbonIn = [], equityIn = [], totalIn = [];
+    var procCost = [], iotCost = [], deliveryCost = [], teamCost = [], interest = [];
+    var totalOut = [], net = [], opening = [], closing = [];
+    var procRowCost = i.baling + i.collect + i.transport + i.yard + i.insurance;
+    var teamMonthly = i.team + i.platform;
+
+    for (m = 0; m < n; m++) {
+      var monthNo = m + 1;
+      deposit[m] = m < n - 1 ? i.deposit * sales[m + 1] : 0;          // row 14
+      var cond = monthNo - i.delay >= 1 ? 1 : 0;
+      var idx = Math.max(1, monthNo - i.delay);
+      balance[m] = (1 - i.deposit) * cond * sales[idx - 1];          // row 15
+      feeIn[m] = closingStock[m] * i.feeRate * i.feeShare;            // row 16
+      carbonIn[m] = monthNo === i.carbonMonth ? i.soldT * i.carbonGross * i.carbonShare : 0; // row 17
+      equityIn[m] = m === 0 ? i.equity : 0;                           // row 18
+      totalIn[m] = deposit[m] + balance[m] + feeIn[m] + carbonIn[m] + equityIn[m]; // row 19
+      procCost[m] = procured[m] * procRowCost;                        // row 21
+      iotCost[m] = kits[m] * i.iotCost;                               // row 22
+      deliveryCost[m] = dispatched[m] * i.delivery;                   // row 23
+      teamCost[m] = teamMonthly;                                      // row 24
+      interest[m] = m === 0 ? 0 : Math.max(0, -closing[m - 1]) * i.borrowRate / 12; // row 25
+      totalOut[m] = procCost[m] + iotCost[m] + deliveryCost[m] + teamCost[m] + interest[m]; // row 26
+      net[m] = totalIn[m] - totalOut[m];                              // row 28
+      opening[m] = m === 0 ? 0 : closing[m - 1];                      // row 29
+      closing[m] = opening[m] + net[m];                               // row 30
+    }
+
+    // ---- Summary block (CashFlow rows 33 to 42) ----
+    var totalSales = sum(sales);
+    var lowest = closing[0], lowestIdx = 0;
+    for (m = 1; m < n; m++) {
+      if (closing[m] < lowest) { lowest = closing[m]; lowestIdx = m; }
+    }
+    var buyerOwed = (1 - i.deposit) * totalSales - sum(balance);
+    var stockAtCost = closingStock[n - 1] * pt.costSellable;
+    var summary = {
+      totalSales: totalSales,                                          // B33
+      lowestCash: lowest,                                              // B34
+      lowestMonth: MONTHS[lowestIdx],                                  // B35
+      peakFunding: Math.max(0, -lowest),                               // B36
+      closingSep: closing[n - 1],                                      // B37
+      unsoldStock: closingStock[n - 1],                                // B38
+      buyerOwed: buyerOwed,                                            // B39
+      stockAtCost: stockAtCost,                                        // B40
+      interestPaid: sum(interest),                                     // B41
+      profitProxy: closing[n - 1] + buyerOwed + stockAtCost            // B42
+    };
+
+    // ---- Sensitivity sheet ----
+    var t1 = { losses: SENS_LOSSES, prices: SENS_PRICES, values: [] };
+    var r, c;
+    for (r = 0; r < SENS_LOSSES.length; r++) {
+      var row1 = [];
+      for (c = 0; c < SENS_PRICES.length; c++) {
+        row1.push(SENS_PRICES[c] - pt.subtotal / (1 - SENS_LOSSES[r]) - pt.interestWC);
+      }
+      t1.values.push(row1);
+    }
+    var t2 = { volumes: SENS_VOLUMES, prices: SENS_PRICES, values: [] };
+    for (r = 0; r < SENS_VOLUMES.length; r++) {
+      var row2 = [];
+      for (c = 0; c < SENS_PRICES.length; c++) {
+        row2.push(SENS_PRICES[c] - pt.totalCost + pt.feeIncome + pt.carbonIncome - teamMonthly * 12 / SENS_VOLUMES[r]);
+      }
+      t2.values.push(row2);
+    }
+    var base = pt.netMargin;
+    var t3 = [
+      { name: "Base case", value: base },
+      { name: "Baling cost +20%", value: base - i.baling * 0.2 / (1 - i.loss) },
+      { name: "Transport + delivery +20%", value: base - (i.transport + i.delivery) * 0.2 / (1 - i.loss) },
+      { name: "Buyers pay 2 months late (extra interest)", value: base - pt.subtotal / (1 - i.loss) * i.borrowRate / 12 },
+      { name: "No carbon income", value: base - pt.carbonIncome },
+      { name: "No storage fee income", value: base - pt.feeIncome },
+      { name: "Price falls 10%", value: base - i.price * 0.1 }
+    ];
+    for (r = 0; r < t3.length; r++) { t3[r].delta = t3[r].value - base; }
+
+    // ---- Cross-checks between the sheets (for the dashboard's checks panel) ----
+    var tonneMonths = sum(closingStock);
+    var checks = {
+      impliedHolding: i.soldT > 0 ? tonneMonths / i.soldT : null,       // months, from the cash flow
+      cfFeePerT: i.soldT > 0 ? sum(feeIn) / i.soldT : null,             // ₹/t, from the cash flow
+      perTonneFeePerT: pt.feeIncome,                                    // ₹/t, from PerTonne
+      iotPerTonneTotal: pt.iot * toProcure,                             // ₹, PerTonne basis
+      iotCashFlowTotal: sum(iotCost),                                   // ₹, CashFlow
+      deliveryPerTonneTotal: i.delivery * toProcure,                    // ₹, PerTonne basis
+      deliveryCashFlowTotal: sum(deliveryCost),                         // ₹, CashFlow
+      interestPerTonneTotal: pt.interestWC * i.soldT,                   // ₹, PerTonne basis
+      interestCashFlowTotal: sum(interest),                             // ₹, CashFlow
+      impliedDeckPrice: DECK_YEAR1_REVENUE / i.soldT,                   // ₹/t
+      deckRevenue: DECK_YEAR1_REVENUE,
+      minClosingStock: Math.min.apply(null, closingStock),
+      procShareSum: sum(i.procShare),
+      dispShareSum: sum(i.dispShare),
+      profitProxyAdjusted: summary.profitProxy - i.equity,
+      lateMonthInterestPerT: pt.subtotal / (1 - i.loss) * i.borrowRate / 12 // one month, as the workbook applies it
+    };
+
+    return {
+      inputs: i,
+      toProcure: toProcure,
+      perTonne: pt,
+      monthly: {
+        added: added, dispatched: dispatched, closingStock: closingStock, kits: kits,
+        procured: procured, sales: sales, deposit: deposit, balance: balance, feeIn: feeIn,
+        carbonIn: carbonIn, equityIn: equityIn, totalIn: totalIn, procCost: procCost,
+        iotCost: iotCost, deliveryCost: deliveryCost, teamCost: teamCost, interest: interest,
+        totalOut: totalOut, net: net, opening: opening, closing: closing
+      },
+      summary: summary,
+      sensitivity: { t1: t1, t2: t2, t3: t3 },
+      checks: checks,
+      months: MONTHS.slice()
+    };
+  }
+
+  return {
+    MONTHS: MONTHS,
+    DEFAULTS: DEFAULTS,
+    SENS_LOSSES: SENS_LOSSES,
+    SENS_PRICES: SENS_PRICES,
+    SENS_VOLUMES: SENS_VOLUMES,
+    DECK_GROSS_MARGIN: DECK_GROSS_MARGIN,
+    DECK_YEAR1_REVENUE: DECK_YEAR1_REVENUE,
+    copyInputs: copyInputs,
+    validate: validate,
+    run: run,
+    sum: sum
+  };
+});
+
+</script>
+<script>
+(function () {
+  "use strict";
+  var M = window.StrawModel;
+  var MONTHS = M.MONTHS;
+  var MONTH_FULL = ["October", "November", "December", "January", "February", "March", "April", "May", "June", "July", "August", "September"];
+  var KEY = "strawsetu-cost-dashboard-v1";
+  var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  var state = { inputs: M.copyInputs() };
+  var refs = {};
+  var charts = {};
+  var renderQueued = false;
+  var saveTimer = null;
+  var chartsOk = typeof window.Chart !== "undefined";
+
+  var GROUPS = [
+    { title: "Sales and carbon", fields: [
+      { key: "price", label: "Selling price, premium dry bale", kind: "rupee", unit: "₹ per tonne", min: 1500, max: 3500, step: 10, source: "Deck", slider: true },
+      { key: "soldT", label: "Tonnes sold in year 1", kind: "rupee", unit: "tonnes", min: 1000, max: 30000, step: 250, source: "Deck target", slider: true },
+      { key: "feeRate", label: "Buyer storage fee", kind: "rupee", unit: "₹ per tonne per month", min: 0, max: 400, step: 5, source: "Deck" },
+      { key: "feeShare", label: "Share of stock that pays the storage fee", kind: "pct", unit: "% of stock", min: 0, max: 100, step: 1, source: "Estimate", slider: true },
+      { key: "carbonGross", label: "Carbon revenue, gross", kind: "rupee", unit: "₹ per tonne sold", min: 0, max: 1500, step: 10, source: "Deck", slider: true },
+      { key: "carbonShare", label: "Share of carbon revenue received in year 1", kind: "pct", unit: "% of carbon revenue", min: 0, max: 100, step: 1, source: "Estimate", slider: true },
+      { key: "carbonMonth", label: "Month carbon income arrives", kind: "select", source: "Estimate", options: [[1, "Oct"], [2, "Nov"], [3, "Dec"], [4, "Jan"], [5, "Feb"], [6, "Mar"], [7, "Apr"], [8, "May"], [9, "Jun"], [10, "Jul"], [11, "Aug"], [12, "Sep"]] }
+    ] },
+    { title: "Storage", fields: [
+      { key: "loss", label: "Storage loss", kind: "pct", unit: "% of tonnes procured", min: 0, max: 40, step: 0.5, source: "Deck target; open stacks lose 15 to 25%", slider: true },
+      { key: "months", label: "Average months stock is held", kind: "num1", unit: "months", min: 1, max: 12, step: 0.5, source: "Estimate", slider: true },
+      { key: "iotCost", label: "IoT kit rent", kind: "rupee", unit: "₹ per kit per month", min: 0, max: 10000, step: 100, source: "Deck, illustrative rate" },
+      { key: "tPerKit", label: "Tonnes covered per IoT kit", kind: "rupee", unit: "tonnes", min: 50, max: 600, step: 5, source: "Deck midpoint" }
+    ] },
+    { title: "Cost per tonne procured", fields: [
+      { key: "baling", label: "Baling, including raking, twine and CHC fee", kind: "rupee", unit: "₹ per tonne", min: 0, max: 1500, step: 10, source: "Estimate", slider: true },
+      { key: "collect", label: "Farm-gate collection and loading", kind: "rupee", unit: "₹ per tonne", min: 0, max: 600, step: 10, source: "Estimate" },
+      { key: "transport", label: "Transport from farm to hub", kind: "rupee", unit: "₹ per tonne", min: 0, max: 800, step: 10, source: "Estimate", slider: true },
+      { key: "yard", label: "Hub yard, plinth and covers", kind: "rupee", unit: "₹ per tonne", min: 0, max: 500, step: 10, source: "Estimate" },
+      { key: "insurance", label: "Insurance", kind: "rupee", unit: "₹ per tonne", min: 0, max: 300, step: 5, source: "Estimate" },
+      { key: "delivery", label: "Delivery to buyer", kind: "rupee", unit: "₹ per tonne", min: 0, max: 1000, step: 10, source: "Estimate", slider: true }
+    ] },
+    { title: "Cash timing and overheads", fields: [
+      { key: "deposit", label: "Buyer upfront deposit", kind: "pct", unit: "% of each dispatch, paid a month ahead", min: 0, max: 100, step: 1, source: "Deck", slider: true },
+      { key: "delay", label: "Buyer payment delay on the balance", kind: "select", source: "Estimate", options: [[0, "0 months (pay on delivery)"], [1, "1 month"], [2, "2 months"], [3, "3 months"], [4, "4 months"], [5, "5 months"], [6, "6 months"]] },
+      { key: "borrowRate", label: "Cost of borrowing", kind: "pct", unit: "% a year", min: 0, max: 30, step: 0.5, source: "Estimate", slider: true },
+      { key: "team", label: "Team and field staff", kind: "rupee", unit: "₹ per month", min: 0, max: 600000, step: 5000, source: "Estimate", slider: true },
+      { key: "platform", label: "Platform, WhatsApp and admin", kind: "rupee", unit: "₹ per month", min: 0, max: 100000, step: 1000, source: "Estimate" },
+      { key: "equity", label: "Equity or grant received in October", kind: "rupee", unit: "₹", min: 0, max: 50000000, step: 100000, source: "Set to actual funding", slider: true }
+    ] }
+  ];
+
+  var PRESETS = [
+    { id: "base", label: "Workbook base", over: {} },
+    { id: "loss25", label: "Open stacks, 25% loss", over: { loss: 0.25 } },
+    { id: "price2200", label: "Deck blended price, ₹2,200", over: { price: 2200 } },
+    { id: "nocarbon", label: "No carbon income", over: { carbonShare: 0 } },
+    { id: "late2", label: "Buyers pay 2 months late", over: { delay: 2 } }
+  ];
+
+  var INR = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
+  function roundDp(x, d) { var f = Math.pow(10, d); return Math.round(Math.abs(x) * f + 1e-7) / f; }
+  function rupees(v) { var s = "₹" + INR.format(Math.round(Math.abs(v))); return v < 0 ? "−" + s : s; }
+  function plainInt(v) { var s = INR.format(Math.round(Math.abs(v))); return v < 0 ? "−" + s : s; }
+  function crore(v) { return (v < 0 ? "−" : "") + "₹" + roundDp(v / 1e7, 2).toFixed(2) + " crore"; }
+  function lakh(v) { return (v < 0 ? "−" : "") + "₹" + roundDp(v / 1e5, 2).toFixed(2) + " lakh"; }
+  function lakhPlain(v) { return (v < 0 ? "−" : "") + roundDp(v / 1e5, 1).toFixed(1); }
+  function pct(v, d) { var dd = d == null ? 1 : d; return (v < 0 ? "−" : "") + roundDp(v * 100, dd).toFixed(dd) + "%"; }
+  function num(v, d) { var dd = d == null ? 1 : d; return (v < 0 ? "−" : "") + roundDp(v, dd).toFixed(dd); }
+
+  function $(id) { return document.getElementById(id); }
+  function setText(id, text) { var el = $(id); if (el) { el.textContent = text; } }
+
+  function saveState() {
+    try {
+      window.localStorage.setItem(KEY, JSON.stringify(state.inputs));
+      setText("savedNote", "Your changes are kept in this browser.");
+    } catch (e) {
+      setText("savedNote", "");
+    }
+  }
+  function loadState() {
+    try {
+      var raw = window.localStorage.getItem(KEY);
+      if (raw) {
+        state.inputs = M.copyInputs(JSON.parse(raw));
+        setText("savedNote", "Your saved changes are loaded.");
+      }
+    } catch (e) {
+      state.inputs = M.copyInputs();
+    }
+  }
+  function scheduleSave() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveState, 300);
+  }
+  function scheduleRender() {
+    if (renderQueued) { return; }
+    renderQueued = true;
+    window.requestAnimationFrame(function () { renderQueued = false; render(); });
+  }
+
+  function toDisplay(f, v) { return f.kind === "pct" ? v * 100 : v; }
+  function fromDisplay(f, v) { return f.kind === "pct" ? v / 100 : v; }
+  function decimalsFor(f) { return f.kind === "pct" ? 1 : (f.kind === "num1" ? 1 : 0); }
+
+  function setValue(key, value) {
+    state.inputs[key] = value;
+    syncControl(key);
+    scheduleRender();
+    scheduleSave();
+  }
+  function syncControl(key) {
+    var r = refs[key];
+    if (!r) { return; }
+    var v = state.inputs[key];
+    var f = r.field;
+    var display = toDisplay(f, v);
+    if (r.number && document.activeElement !== r.number) { r.number.value = String(Number(display.toFixed(decimalsFor(f)))); }
+    if (r.range) { r.range.value = String(display); }
+    if (r.select) { r.select.value = String(v); }
+  }
+  function syncAllControls() {
+    Object.keys(refs).forEach(syncControl);
+    for (var i = 0; i < 12; i++) {
+      var p = $("proc-" + i), d = $("disp-" + i);
+      if (p) { p.value = String(Number((state.inputs.procShare[i] * 100).toFixed(1))); }
+      if (d) { d.value = String(Number((state.inputs.dispShare[i] * 100).toFixed(1))); }
+    }
+    updateShareTotals();
+    updatePresetButtons();
+  }
+
+  function buildField(f) {
+    var wrap = document.createElement("div");
+    wrap.className = "field";
+    var head = document.createElement("div");
+    head.className = "field-head";
+    var label = document.createElement("label");
+    label.htmlFor = "in-" + f.key;
+    label.textContent = f.label;
+    var src = document.createElement("span");
+    src.className = "src" + (f.source === "Deck" ? " deck" : "");
+    src.textContent = f.source;
+    head.appendChild(label);
+    head.appendChild(src);
+    wrap.appendChild(head);
+    var body = document.createElement("div");
+    body.className = "field-body";
+    var ref = { field: f };
+    if (f.kind === "select") {
+      var sel = document.createElement("select");
+      sel.id = "in-" + f.key;
+      f.options.forEach(function (o) { sel.add(new Option(o[1], String(o[0]))); });
+      sel.addEventListener("change", function () { setValue(f.key, Number(sel.value)); });
+      body.appendChild(sel);
+      ref.select = sel;
+    } else {
+      if (f.slider) {
+        var range = document.createElement("input");
+        range.type = "range";
+        range.min = String(f.min);
+        range.max = String(f.max);
+        range.step = String(f.step);
+        range.setAttribute("aria-label", f.label + " slider");
+        range.addEventListener("input", function () {
+          setValue(f.key, fromDisplay(f, Number(range.value)));
+        });
+        body.appendChild(range);
+        ref.range = range;
+      }
+      var num = document.createElement("input");
+      num.type = "number";
+      num.id = "in-" + f.key;
+      num.min = String(f.min);
+      num.max = String(f.max);
+      num.step = String(f.step);
+      num.inputMode = "decimal";
+      num.addEventListener("input", function () {
+        var raw = Number(num.value);
+        if (num.value === "" || !isFinite(raw)) { return; }
+        setValue(f.key, fromDisplay(f, raw));
+      });
+      body.appendChild(num);
+      ref.number = num;
+      var unit = document.createElement("span");
+      unit.className = "unit";
+      unit.textContent = f.unit;
+      body.appendChild(unit);
+    }
+    wrap.appendChild(body);
+    refs[f.key] = ref;
+    return wrap;
+  }
+
+  function buildRail() {
+    var root = $("controls");
+    root.innerHTML = "";
+    GROUPS.forEach(function (g) {
+      var sec = document.createElement("section");
+      sec.className = "group";
+      var h = document.createElement("h3");
+      h.textContent = g.title;
+      sec.appendChild(h);
+      g.fields.forEach(function (f) { sec.appendChild(buildField(f)); });
+      root.appendChild(sec);
+    });
+    var pr = $("presets");
+    pr.innerHTML = "";
+    PRESETS.forEach(function (p) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "preset";
+      b.dataset.preset = p.id;
+      b.textContent = p.label;
+      b.addEventListener("click", function () {
+        state.inputs = M.copyInputs(p.over);
+        syncAllControls();
+        render();
+        saveState();
+      });
+      pr.appendChild(b);
+    });
+    buildTiming("procGrid", "proc", "procShare");
+    buildTiming("dispGrid", "disp", "dispShare");
+  }
+
+  function buildTiming(gridId, prefix, arrayKey) {
+    var grid = $(gridId);
+    grid.innerHTML = "";
+    for (var i = 0; i < 12; i++) {
+      (function (idx) {
+        var cell = document.createElement("div");
+        var lab = document.createElement("label");
+        lab.htmlFor = prefix + "-" + idx;
+        lab.textContent = MONTHS[idx];
+        var inp = document.createElement("input");
+        inp.type = "number";
+        inp.id = prefix + "-" + idx;
+        inp.min = "0";
+        inp.max = "100";
+        inp.step = "0.5";
+        inp.addEventListener("input", function () {
+          var raw = Number(inp.value);
+          if (inp.value === "" || !isFinite(raw)) { return; }
+          state.inputs[arrayKey][idx] = raw / 100;
+          updateShareTotals();
+          scheduleRender();
+          scheduleSave();
+        });
+        cell.appendChild(lab);
+        cell.appendChild(inp);
+        grid.appendChild(cell);
+      })(i);
+    }
+  }
+
+  function updateShareTotals() {
+    var ps = M.sum(state.inputs.procShare), ds = M.sum(state.inputs.dispShare);
+    var pEl = $("procTotal"), dEl = $("dispTotal");
+    if (pEl) {
+      pEl.textContent = "Total " + pct(ps, 1) + (Math.abs(ps - 1) < 1e-6 ? "" : ", should be 100%");
+      pEl.className = "share-total" + (Math.abs(ps - 1) < 1e-6 ? "" : " bad");
+    }
+    if (dEl) {
+      dEl.textContent = "Total " + pct(ds, 1) + (Math.abs(ds - 1) < 1e-6 ? "" : ", should be 100%");
+      dEl.className = "share-total" + (Math.abs(ds - 1) < 1e-6 ? "" : " bad");
+    }
+  }
+
+  function updatePresetButtons() {
+    var buttons = document.querySelectorAll(".preset");
+    buttons.forEach(function (b) {
+      var p = PRESETS.filter(function (x) { return x.id === b.dataset.preset; })[0];
+      var expected = M.copyInputs(p.over);
+      var same = Object.keys(expected).every(function (k) {
+        var a = expected[k], c = state.inputs[k];
+        if (Array.isArray(a)) { return a.length === c.length && a.every(function (v, i) { return Math.abs(v - c[i]) < 1e-9; }); }
+        return Math.abs(Number(a) - Number(c)) < 1e-9;
+      });
+      b.setAttribute("aria-pressed", same ? "true" : "false");
+    });
+  }
+
+  function colours() {
+    var cs = getComputedStyle(document.documentElement);
+    function g(n) { return cs.getPropertyValue(n).trim(); }
+    return {
+      paper: g("--paper"), card: g("--card"), ink: g("--ink"), ink2: g("--ink-2"), rule: g("--rule"),
+      forest: g("--forest"), ember: g("--ember"), straw: g("--straw"), sage: g("--sage"),
+      iot: g("--c-iot"), deliv: g("--c-deliv"), team: g("--c-team"), intr: g("--c-int"), equity: g("--c-equity")
+    };
+  }
+
+  var valueLabels = {
+    id: "valueLabels",
+    afterDatasetsDraw: function (chart) {
+      var o = chart.options.plugins.valueLabels;
+      if (!o || !o.enabled || !o.text) { return; }
+      var ds = chart.data.datasets[o.dataset];
+      if (!ds) { return; }
+      var meta = chart.getDatasetMeta(o.dataset);
+      var horizontal = chart.options.indexAxis === "y";
+      var ctx = chart.ctx;
+      ctx.save();
+      ctx.font = "600 13px Inter, Arial, sans-serif";
+      ctx.fillStyle = o.color;
+      meta.data.forEach(function (el, i) {
+        var text = o.text[i];
+        if (!text || !el) { return; }
+        if (horizontal) {
+          var neg = ds.data[i] < 0;
+          ctx.textAlign = neg ? "right" : "left";
+          ctx.textBaseline = "middle";
+          ctx.fillText(text, el.x + (neg ? -6 : 6), el.y);
+        } else {
+          ctx.textAlign = "center";
+          ctx.textBaseline = "bottom";
+          ctx.fillText(text, el.x, el.y - 4);
+        }
+      });
+      ctx.restore();
+    }
+  };
+
+  var pointNotes = {
+    id: "pointNotes",
+    afterDatasetsDraw: function (chart) {
+      var o = chart.options.plugins.pointNotes;
+      if (!o || !o.notes || !o.notes.length) { return; }
+      var ctx = chart.ctx;
+      ctx.save();
+      ctx.font = "600 13px Inter, Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "bottom";
+      o.notes.forEach(function (n) {
+        var el = chart.getDatasetMeta(n.dataset).data[n.index];
+        if (!el) { return; }
+        var v = chart.data.datasets[n.dataset].data[n.index];
+        var below = v < 0;
+        ctx.fillStyle = n.color;
+        ctx.textBaseline = below ? "top" : "bottom";
+        ctx.fillText(n.text, el.x, el.y + (below ? 10 : -10));
+      });
+      ctx.restore();
+    }
+  };
+
+  function baseOptions(c) {
+    return {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: reduceMotion ? false : { duration: 450 },
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { position: "bottom", labels: { color: c.ink2, boxWidth: 12, boxHeight: 12, usePointStyle: false } },
+        tooltip: { backgroundColor: c.card, titleColor: c.ink, bodyColor: c.ink, borderColor: c.rule, borderWidth: 1, padding: 10 }
+      },
+      scales: {
+        x: { grid: { display: false }, ticks: { color: c.ink2 }, border: { color: c.rule } },
+        y: { grid: { color: c.rule }, ticks: { color: c.ink2 }, border: { display: false } }
+      }
+    };
+  }
+
+  function createCharts() {
+    if (!chartsOk) { return; }
+    var c = colours();
+    window.Chart.defaults.color = c.ink2;
+    window.Chart.defaults.font.family = "Inter, Arial, sans-serif";
+    window.Chart.defaults.borderColor = c.rule;
+
+    var o1 = baseOptions(c);
+    o1.plugins.tooltip.callbacks = { label: function (ctx) { return ctx.dataset.label + ": " + lakh(ctx.parsed.y * 1e5); } };
+    o1.scales.y.title = { display: true, text: "₹ lakh", color: c.ink2 };
+    o1.plugins.pointNotes = { notes: [] };
+    charts.cash = new window.Chart($("cashChart"), { type: "bar", data: { labels: MONTHS, datasets: [] }, options: o1, plugins: [pointNotes] });
+
+    var o2 = baseOptions(c);
+    o2.scales.x.stacked = true;
+    o2.scales.y.stacked = true;
+    o2.plugins.tooltip.callbacks = { label: function (ctx) { return ctx.dataset.label + ": " + lakh(ctx.parsed.y * 1e5); } };
+    o2.scales.y.title = { display: true, text: "₹ lakh (in above zero, out below)", color: c.ink2 };
+    charts.flow = new window.Chart($("flowChart"), { type: "bar", data: { labels: MONTHS, datasets: [] }, options: o2 });
+
+    var o3 = baseOptions(c);
+    o3.plugins.tooltip.callbacks = { label: function (ctx) { return ctx.dataset.label + ": " + plainInt(ctx.parsed.y) + " t"; } };
+    o3.scales.y.title = { display: true, text: "Tonnes", color: c.ink2 };
+    charts.stock = new window.Chart($("stockChart"), { type: "bar", data: { labels: MONTHS, datasets: [] }, options: o3 });
+
+    var o4 = baseOptions(c);
+    o4.indexAxis = "y";
+    o4.plugins.legend.display = false;
+    o4.plugins.valueLabels = { enabled: true, dataset: 1, text: [], color: c.ink };
+    o4.plugins.tooltip.callbacks = { label: function (ctx) { return (charts.wf && charts.wf.options.plugins.valueLabels.text[ctx.dataIndex]) || ""; } };
+    o4.scales.x.stacked = true;
+    o4.scales.y.stacked = true;
+    o4.scales.x.suggestedMin = 0;
+    o4.scales.x.suggestedMax = 2800;
+    o4.scales.x.title = { display: true, text: "₹ per tonne sold", color: c.ink2 };
+    o4.scales.y.grid = { display: false };
+    o4.scales.y.ticks.autoSkip = false;
+    charts.wf = new window.Chart($("wfChart"), { type: "bar", data: { labels: [], datasets: [] }, options: o4, plugins: [valueLabels] });
+
+    var o5 = baseOptions(c);
+    o5.indexAxis = "y";
+    o5.plugins.legend.display = false;
+    o5.plugins.tooltip.callbacks = { label: function (ctx) { return "Change: " + rupees(ctx.parsed.x) + " a tonne"; } };
+    o5.plugins.valueLabels = { enabled: true, dataset: 0, text: [], color: c.ink };
+    o5.scales.x.title = { display: true, text: "₹ per tonne against the current case", color: c.ink2 };
+    o5.scales.x.suggestedMin = -420;
+    o5.scales.x.suggestedMax = 80;
+    o5.scales.y.grid = { display: false };
+    charts.tor = new window.Chart($("torChart"), { type: "bar", data: { labels: [], datasets: [] }, options: o5, plugins: [valueLabels] });
+  }
+
+  function destroyCharts() {
+    Object.keys(charts).forEach(function (k) { charts[k].destroy(); });
+    charts = {};
+  }
+
+  function lakhs(arr) { return arr.map(function (v) { return v / 1e5; }); }
+
+  function updateCharts(R, lowestIdx, peak) {
+    if (!chartsOk || !charts.cash) { return; }
+    var c = colours();
+    var m = R.monthly;
+
+    charts.cash.data.datasets = [
+      { type: "bar", label: "Net cash flow", data: lakhs(m.net), backgroundColor: m.net.map(function (v) { return v >= 0 ? c.forest : c.ember; }), borderRadius: 4, maxBarThickness: 40, order: 2 },
+      { type: "line", label: "Closing cash", data: lakhs(m.closing), borderColor: c.ink, backgroundColor: c.ink, borderWidth: 2, pointRadius: 3.5, pointHoverRadius: 5, tension: 0, order: 1, fill: false }
+    ];
+    charts.cash.options.plugins.pointNotes.notes = peak > 0
+      ? [{ dataset: 1, index: lowestIdx, text: "Peak need " + crore(peak), color: c.ember }]
+      : [];
+    charts.cash.update();
+
+    var buyerPayments = m.deposit.map(function (v, i) { return v + m.balance[i]; });
+    charts.flow.data.datasets = [
+      { label: "Buyer payments", data: lakhs(buyerPayments), backgroundColor: c.forest, stack: "s", borderRadius: 2 },
+      { label: "Storage fees", data: lakhs(m.feeIn), backgroundColor: c.straw, stack: "s", borderRadius: 2 },
+      { label: "Carbon income", data: lakhs(m.carbonIn), backgroundColor: c.sage, stack: "s", borderRadius: 2 },
+      { label: "Equity or grant", data: lakhs(m.equityIn), backgroundColor: c.equity, stack: "s", borderRadius: 2 },
+      { label: "Procurement and transport", data: lakhs(m.procCost.map(function (v) { return -v; })), backgroundColor: c.ember, stack: "s", borderRadius: 2 },
+      { label: "IoT kit rent", data: lakhs(m.iotCost.map(function (v) { return -v; })), backgroundColor: c.iot, stack: "s", borderRadius: 2 },
+      { label: "Delivery to buyers", data: lakhs(m.deliveryCost.map(function (v) { return -v; })), backgroundColor: c.deliv, stack: "s", borderRadius: 2 },
+      { label: "Team and admin", data: lakhs(m.teamCost.map(function (v) { return -v; })), backgroundColor: c.team, stack: "s", borderRadius: 2 },
+      { label: "Interest", data: lakhs(m.interest.map(function (v) { return -v; })), backgroundColor: c.intr, stack: "s", borderRadius: 2 }
+    ];
+    charts.flow.update();
+
+    charts.stock.data.datasets = [
+      { type: "bar", label: "Tonnes procured", data: m.procured, backgroundColor: c.sage, borderRadius: 3, order: 2 },
+      { type: "bar", label: "Tonnes dispatched", data: m.dispatched, backgroundColor: c.forest, borderRadius: 3, order: 2 },
+      { type: "line", label: "Stock held at month end", data: m.closingStock, borderColor: c.ink, backgroundColor: c.ink, borderWidth: 2, pointRadius: 3, tension: 0, order: 1, fill: false }
+    ];
+    charts.stock.update();
+
+    var P = R.perTonne;
+    var steps = [
+      { label: "Selling price", kind: "total", value: P.price, color: c.ink },
+      { label: "Baling", kind: "cost", value: P.baling },
+      { label: "Collection", kind: "cost", value: P.collect },
+      { label: "Transport", kind: "cost", value: P.transport },
+      { label: "Hub yard", kind: "cost", value: P.yard },
+      { label: "Insurance", kind: "cost", value: P.insurance },
+      { label: "IoT kits", kind: "cost", value: P.iot },
+      { label: "Delivery", kind: "cost", value: P.delivery },
+      { label: "Storage loss", kind: "cost", value: P.lossCost },
+      { label: "Interest", kind: "cost", value: P.interestWC },
+      { label: "Gross margin", kind: "total", value: P.grossMargin, color: c.forest },
+      { label: "Storage fee", kind: "add", value: P.feeIncome },
+      { label: "Carbon", kind: "add", value: P.carbonIncome },
+      { label: "Overheads", kind: "cost", value: P.overheadPerT, color: c.team },
+      { label: "Net margin", kind: "total", value: P.netMargin, color: c.forest }
+    ];
+    var running = 0, base = [], vals = [], cols = [], texts = [], labels = [];
+    steps.forEach(function (s) {
+      labels.push(s.label);
+      if (s.kind === "total") {
+        base.push(0); vals.push(s.value); cols.push(s.color); texts.push(rupees(s.value));
+        running = s.value;
+      } else if (s.kind === "cost") {
+        var colour = s.color || c.ember;
+        running = running - s.value;
+        base.push(running); vals.push(s.value); cols.push(colour); texts.push("−" + rupees(s.value).replace("₹", "₹"));
+      } else {
+        base.push(running); vals.push(s.value); cols.push(c.sage); texts.push("+" + rupees(s.value));
+        running = running + s.value;
+      }
+    });
+    charts.wf.data.labels = labels;
+    charts.wf.data.datasets = [
+      { label: "Base", data: base, backgroundColor: "rgba(0,0,0,0)", borderWidth: 0, stack: "w" },
+      { label: "₹ per tonne", data: vals, backgroundColor: cols, borderRadius: 3, stack: "w" }
+    ];
+    charts.wf.options.plugins.valueLabels.text = texts;
+    charts.wf.options.plugins.valueLabels.color = c.ink;
+    charts.wf.update();
+
+    var sc = R.sensitivity.t3.slice(1).slice().sort(function (a, b) { return a.delta - b.delta; });
+    charts.tor.data.labels = sc.map(function (s) { return s.name; });
+    charts.tor.data.datasets = [
+      { label: "Change in net margin", data: sc.map(function (s) { return s.delta; }), backgroundColor: sc.map(function (s) { return s.delta < 0 ? c.ember : c.forest; }), borderRadius: 3 }
+    ];
+    charts.tor.options.plugins.valueLabels.text = sc.map(function (s) { return rupees(s.delta); });
+    charts.tor.update();
+  }
+
+  function mixHex(a, b, t) {
+    function p(h) { h = h.replace("#", ""); return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
+    var A = p(a), B = p(b);
+    var out = A.map(function (v, i) { return Math.round(v + (B[i] - v) * t); });
+    return "#" + out.map(function (v) { return v.toString(16).padStart(2, "0"); }).join("");
+  }
+  function luminance(hex) {
+    var h = hex.replace("#", "");
+    var rgb = [0, 2, 4].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
+    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+  }
+  function hexOf(token) {
+    var v = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
+    return /^#[0-9a-fA-F]{6}$/.test(v) ? v : null;
+  }
+
+  function updateSensitivity(R) {
+    var c = colours();
+    var paper = hexOf("--paper") || "#F4F5F0";
+    var forest = hexOf("--forest") || "#2E4D3A";
+    var ember = hexOf("--ember") || "#B5472E";
+    var ink = hexOf("--ink") || "#14201A";
+    var card = hexOf("--card") || "#FBFBF8";
+    var S = R.sensitivity, I = R.inputs;
+    var maxAbs = 1;
+    [S.t1.values, S.t2.values].forEach(function (grid) {
+      grid.forEach(function (row) { row.forEach(function (v) { maxAbs = Math.max(maxAbs, Math.abs(v)); }); });
+    });
+    function cellStyle(v) {
+      var t = Math.min(1, Math.abs(v) / maxAbs) * 0.85;
+      var bg = mixHex(paper, v >= 0 ? forest : ember, t);
+      var txt = luminance(bg) > 0.3 ? ink : card;
+      return "background:" + bg + ";color:" + txt + ";";
+    }
+    function gridHtml(caption, rowLabels, colLabels, values, rowFmt, colFmt, onPick, isCurrent) {
+      var html = '<table class="heat"><caption>' + caption + '</caption><thead><tr><th scope="col"></th>';
+      colLabels.forEach(function (cl) { html += '<th scope="col">' + colFmt(cl) + "</th>"; });
+      html += "</tr></thead><tbody>";
+      values.forEach(function (row, r) {
+        html += '<tr><th scope="row">' + rowFmt(rowLabels[r]) + "</th>";
+        row.forEach(function (v, cIdx) {
+          var cur = isCurrent(r, cIdx) ? "true" : "false";
+          var label = rupees(v) + " a tonne. " + rowFmt(rowLabels[r]) + ", " + colFmt(colLabels[cIdx]) + ". Use this case.";
+          html += '<td><button type="button" data-r="' + r + '" data-c="' + cIdx + '" aria-current="' + cur + '" aria-label="' + label.replace(/"/g, "&quot;") + '" style="' + cellStyle(v) + '">' + plainInt(v) + "</button></td>";
+        });
+        html += "</tr>";
+      });
+      html += "</tbody></table>";
+      return { html: html, onPick: onPick };
+    }
+    var t1 = gridHtml(
+      "Gross margin per tonne, ₹, by storage loss (rows) and selling price (columns)",
+      M.SENS_LOSSES, M.SENS_PRICES, S.t1.values,
+      function (x) { return pct(x, 0); },
+      function (x) { return "₹" + INR.format(x); },
+      null,
+      function (r, c2) { return Math.abs(M.SENS_LOSSES[r] - I.loss) < 1e-9 && M.SENS_PRICES[c2] === I.price; }
+    );
+    var t2 = gridHtml(
+      "Net margin per tonne, ₹, by tonnes sold a year (rows) and selling price (columns)",
+      M.SENS_VOLUMES, M.SENS_PRICES, S.t2.values,
+      function (x) { return INR.format(x) + " t"; },
+      function (x) { return "₹" + INR.format(x); },
+      null,
+      function (r, c2) { return M.SENS_VOLUMES[r] === I.soldT && M.SENS_PRICES[c2] === I.price; }
+    );
+    var holder = $("sensTables");
+    holder.innerHTML = '<div>' + t1.html + '</div><div style="margin-top:28px">' + t2.html + "</div>";
+    holder.querySelectorAll("button[data-r]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var r = Number(b.dataset.r), cc = Number(b.dataset.c);
+        var table = b.closest("table");
+        var isFirst = table === holder.querySelector("table");
+        if (isFirst) {
+          state.inputs.loss = M.SENS_LOSSES[r];
+          state.inputs.price = M.SENS_PRICES[cc];
+        } else {
+          state.inputs.soldT = M.SENS_VOLUMES[r];
+          state.inputs.price = M.SENS_PRICES[cc];
+        }
+        syncAllControls();
+        render();
+        saveState();
+      });
+    });
+    return c;
+  }
+
+  function diffStatus(a, b) {
+    var scale = Math.max(Math.abs(a), Math.abs(b), 1);
+    return Math.abs(a - b) <= 0.01 * scale;
+  }
+
+  function updateChecks(R) {
+    var C = R.checks, S = R.summary, P = R.perTonne, I = R.inputs;
+    var rows = [];
+    var sales = P.revenueCheck, deck = C.deckRevenue;
+    rows.push({
+      name: "Year-1 sales value",
+      a: crore(sales) + " at " + rupees(I.price) + " a tonne",
+      b: crore(deck) + " deck target",
+      status: diffStatus(sales, deck) ? ["Matches", "ok"] : ["Differs by " + lakh(sales - deck) + "; the deck implies " + rupees(C.impliedDeckPrice) + " a tonne", "differs"]
+    });
+    var holdA = I.months, holdB = C.impliedHolding;
+    rows.push({
+      name: "Months stock is held",
+      a: num(holdA, 1) + " months, as entered",
+      b: num(holdB, 1) + " months, from monthly stock",
+      status: Math.abs(holdA - holdB) < 0.05 ? ["Matches", "ok"] : ["Differs. Storage fees are " + rupees(P.feeIncome) + " a tonne here and " + rupees(C.cfFeePerT) + " in the cash flow", "differs"]
+    });
+    rows.push({
+      name: "IoT monitoring cost",
+      a: lakh(C.iotPerTonneTotal) + ", from " + rupees(P.iot) + " a tonne",
+      b: lakh(C.iotCashFlowTotal) + ", from monthly kit counts",
+      status: diffStatus(C.iotPerTonneTotal, C.iotCashFlowTotal) ? ["Matches", "ok"] : ["Differs by " + lakh(C.iotCashFlowTotal - C.iotPerTonneTotal) + "; kits are rounded up each month", "differs"]
+    });
+    rows.push({
+      name: "Delivery to buyers",
+      a: lakh(C.deliveryPerTonneTotal) + ", on all tonnes procured",
+      b: lakh(C.deliveryCashFlowTotal) + ", on tonnes dispatched",
+      status: diffStatus(C.deliveryPerTonneTotal, C.deliveryCashFlowTotal) ? ["Matches", "ok"] : ["Differs by " + lakh(C.deliveryPerTonneTotal - C.deliveryCashFlowTotal) + "; the per-tonne view is more cautious", "differs"]
+    });
+    rows.push({
+      name: "Interest",
+      a: lakh(C.interestPerTonneTotal) + ", on all cost for the average holding",
+      b: lakh(C.interestCashFlowTotal) + ", on negative cash only",
+      status: diffStatus(C.interestPerTonneTotal, C.interestCashFlowTotal) ? ["Matches", "ok"] : ["Differs by " + lakh(Math.abs(C.interestPerTonneTotal - C.interestCashFlowTotal)) + "; the two methods are not reconciled", "differs"]
+    });
+    rows.push({
+      name: "Buyer-delay scenario",
+      a: rupees(C.lateMonthInterestPerT) + " a tonne for one month of interest, as calculated",
+      b: rupees(2 * C.lateMonthInterestPerT) + " a tonne for two months, as labelled",
+      status: ["Label and formula disagree", "differs"]
+    });
+    rows.push({
+      name: "Year-1 profit proxy",
+      a: crore(S.profitProxy) + ", includes equity entered",
+      b: crore(C.profitProxyAdjusted) + ", without equity",
+      status: I.equity > 0 ? ["Overstated by the equity entered", "differs"] : ["Matches while no equity is entered", "ok"]
+    });
+    rows.push({
+      name: "Year-1 tonnes",
+      a: "12,500 t, typed into the workbook",
+      b: "5,000 acres × 2.5 t = 12,500 t",
+      status: ["Typed in, not calculated", "open"]
+    });
+    var shareOk = Math.abs(C.procShareSum - 1) < 1e-6 && Math.abs(C.dispShareSum - 1) < 1e-6;
+    rows.push({
+      name: "Monthly shares",
+      a: "Procurement " + pct(C.procShareSum, 1) + ", dispatch " + pct(C.dispShareSum, 1),
+      b: "Each should total 100%",
+      status: shareOk ? ["Matches", "ok"] : ["Does not total 100%", "differs"]
+    });
+    var minStock = C.minClosingStock;
+    rows.push({
+      name: "Stock never runs short",
+      a: "Lowest month-end stock " + plainInt(minStock) + " t",
+      b: "Zero or more",
+      status: minStock >= -1e-6 ? ["Matches", "ok"] : ["Dispatch exceeds stock in at least one month", "differs"]
+    });
+    rows.push({
+      name: "Carbon price basis",
+      a: rupees(I.carbonGross) + " a tonne, as entered",
+      b: "Before or after the farmer share?",
+      status: ["Open question, from the workbook note", "open"]
+    });
+    var html = '<thead><tr><th scope="col">Check</th><th scope="col">This model</th><th scope="col">Compared with</th><th scope="col">Result</th></tr></thead><tbody>';
+    rows.forEach(function (r) {
+      html += '<tr><td class="name">' + r.name + "</td><td>" + r.a + "</td><td>" + r.b + '</td><td class="status ' + r.status[1] + '">' + r.status[0] + "</td></tr>";
+    });
+    html += "</tbody>";
+    $("checksTable").innerHTML = html;
+  }
+
+  function firstPositiveAfter(closing, idx) {
+    for (var m = idx + 1; m < closing.length; m++) { if (closing[m] >= 0) { return m; } }
+    return -1;
+  }
+
+  function updateStatement(R) {
+    var S = R.summary, close = R.monthly.closing;
+    var lowestIdx = MONTHS.indexOf(S.lowestMonth);
+    var text;
+    if (S.peakFunding > 0) {
+      var pos = firstPositiveAfter(close, lowestIdx);
+      var turn = pos >= 0 ? "Cash turns positive in " + MONTH_FULL[pos] + "." : "Cash stays negative for the rest of the year.";
+      var end = S.closingSep >= 0
+        ? "The year closes with " + crore(S.closingSep) + " in hand."
+        : "The year closes still owing " + crore(-S.closingSep) + ".";
+      text = "The plan needs " + crore(S.peakFunding) + " of working capital at its lowest point, in " + MONTH_FULL[lowestIdx] + ". " + turn + " " + end;
+    } else {
+      text = "No outside funding is needed. The lowest cash balance is " + crore(S.lowestCash) + " in " + MONTH_FULL[lowestIdx] + ", and the year closes with " + crore(S.closingSep) + ".";
+    }
+    setText("statement", text);
+    return lowestIdx;
+  }
+
+  function updateSeason(R) {
+    var close = R.monthly.closing;
+    var S = R.summary;
+    var lowestIdx = MONTHS.indexOf(S.lowestMonth);
+    var ol = $("season");
+    ol.innerHTML = "";
+    close.forEach(function (v, i) {
+      var li = document.createElement("li");
+      li.className = (v >= 0 ? "pos" : "neg") + (i === lowestIdx && S.peakFunding > 0 ? " trough" : "");
+      li.setAttribute("aria-label", MONTHS[i] + ": " + lakh(v) + " closing cash");
+      var m = document.createElement("span");
+      m.className = "m";
+      m.textContent = MONTHS[i];
+      var val = document.createElement("span");
+      val.className = "v";
+      val.textContent = lakhPlain(v);
+      li.appendChild(m);
+      li.appendChild(val);
+      ol.appendChild(li);
+    });
+  }
+
+  function updateKpis(R) {
+    var P = R.perTonne, S = R.summary, I = R.inputs;
+    var headroom = P.price - P.breakEvenPrice;
+    var headText = headroom >= 0
+      ? rupees(headroom) + " a tonne below the selling price, with no carbon or storage-fee income."
+      : rupees(-headroom) + " a tonne above the selling price. Sales alone do not cover costs.";
+    var items = [
+      { k: "Gross margin per tonne", v: rupees(P.grossMargin), s: pct(P.gmPct) + " of the selling price, after storage loss and finance." },
+      { k: "Net margin per tonne", v: rupees(P.netMargin), s: pct(P.netMargin / P.price) + " of the selling price, after storage fees, carbon and overheads." },
+      { k: "Break-even price per tonne", v: rupees(P.breakEvenPrice), s: headText },
+      { k: "Interest paid in year 1", v: lakh(S.interestPaid), s: "Charged on the months when cash is negative." }
+    ];
+    var box = $("kpis");
+    box.innerHTML = "";
+    items.forEach(function (it) {
+      var d = document.createElement("div");
+      d.className = "kpi";
+      d.innerHTML = '<p class="k"></p><p class="v"></p><p class="s"></p>';
+      d.querySelector(".k").textContent = it.k;
+      d.querySelector(".v").textContent = it.v;
+      d.querySelector(".s").textContent = it.s;
+      box.appendChild(d);
+    });
+    setText("stockNote", "");
+    setText("wfNote", "From the selling price to net margin, one tonne sold. Costs are red; income is green.");
+  }
+
+  function updateStockNote(R) {
+    var cs = R.monthly.closingStock;
+    var peakIdx = 0;
+    for (var k = 1; k < cs.length; k++) { if (cs[k] > cs[peakIdx]) { peakIdx = k; } }
+    var unsold = cs[cs.length - 1];
+    var tail = Math.abs(unsold) < 0.5
+      ? "All stock is sold by the end of September."
+      : plainInt(unsold) + " tonnes are still unsold at the end of September.";
+    setText("stockNote", "Peak stock is " + plainInt(cs[peakIdx]) + " tonnes at the end of " + MONTH_FULL[peakIdx] + ". " + tail);
+  }
+
+  function setMessages(errors, warnings) {
+    var box = $("messages");
+    box.innerHTML = "";
+    errors.forEach(function (e) { var p = document.createElement("p"); p.textContent = e; box.appendChild(p); });
+    warnings.forEach(function (w) { var p = document.createElement("p"); p.className = "warn"; p.textContent = w; box.appendChild(p); });
+  }
+
+  function hideResults(hide) {
+    ["kpis", "season", "sensTables", "checksTable"].forEach(function (id) {
+      var el = $(id);
+      if (el) { el.style.display = hide ? "none" : ""; }
+    });
+  }
+
+  function render() {
+    var inputs = state.inputs;
+    var errors = M.validate(inputs);
+    var warnings = [];
+    var ps = M.sum(inputs.procShare), ds = M.sum(inputs.dispShare);
+    if (Math.abs(ps - 1) > 1e-6) { warnings.push("Procurement shares total " + pct(ps, 1) + ". They should total 100%."); }
+    if (Math.abs(ds - 1) > 1e-6) { warnings.push("Dispatch shares total " + pct(ds, 1) + ". They should total 100%."); }
+    setMessages(errors, warnings);
+    updateShareTotals();
+    updatePresetButtons();
+    if (errors.length) {
+      setText("statement", "Fix the inputs flagged on the left to see the results.");
+      hideResults(true);
+      return;
+    }
+    hideResults(false);
+    var R = M.run(inputs);
+    var lowestIdx = updateStatement(R);
+    updateKpis(R);
+    updateStockNote(R);
+    updateSeason(R);
+    updateSensitivity(R);
+    updateChecks(R);
+    updateCharts(R, lowestIdx, R.summary.peakFunding);
+  }
+
+  function resetAll() {
+    state.inputs = M.copyInputs();
+    try { window.localStorage.removeItem(KEY); } catch (e) { /* storage unavailable */ }
+    syncAllControls();
+    render();
+    setText("savedNote", "Reset to the workbook values.");
+  }
+
+  function boot() {
+    buildRail();
+    loadState();
+    syncAllControls();
+    if (!chartsOk) {
+      setText("savedNote", "Charts could not load. The figures and tables still update.");
+    }
+    createCharts();
+    render();
+    $("resetBtn").addEventListener("click", resetAll);
+    if (window.matchMedia) {
+      var mq = window.matchMedia("(prefers-color-scheme: dark)");
+      var onChange = function () { destroyCharts(); createCharts(); render(); };
+      if (mq.addEventListener) { mq.addEventListener("change", onChange); }
+      else if (mq.addListener) { mq.addListener(onChange); }
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", boot);
+  } else {
+    boot();
+  }
+})();
+</script>
+</body>
+</html>
