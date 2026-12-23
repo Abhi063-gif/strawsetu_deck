@@ -1,1385 +1,1490 @@
-<!doctype html>
-<html lang="en">
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>StrawSetu cost and cash-flow dashboard</title>
-<meta name="claude:search" content="Interactive dashboard for a farm-to-factory biomass business's year-one cost and cash-flow model. Change selling price, storage loss, carbon income and payment timing to see working-capital needs, margins and break-even update live. Built from the StrawSetu workbook.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400..700&family=Inter:wght@400..700&display=swap">
-<style>
-:root {
-  box-sizing: border-box;
-  padding-top: env(safe-area-inset-top, 0px);
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-  color-scheme: light;
-  --paper: #F4F5F0; --card: #FBFBF8; --ink: #14201A; --ink-2: #4B5B51; --rule: #D3DACF;
-  --forest: #2E4D3A; --ember: #B5472E; --straw: #E0A526; --sage: #8BA58C;
-  --tint-pos: rgba(46, 77, 58, 0.13); --tint-neg: rgba(181, 71, 46, 0.13); --focus: #14201A;
-  --c-iot: #DC8C74; --c-deliv: #7E3320; --c-team: #8D978F; --c-int: #3A2119; --c-equity: #5F6B63;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    color-scheme: dark;
-    --paper: #0F1813; --card: #131F18; --ink: #E6EEE7; --ink-2: #AAB8AE; --rule: #2A3A30;
-    --forest: #7DB38C; --ember: #EC7F62; --straw: #E9B844; --sage: #8DAF93;
-    --tint-pos: rgba(125, 179, 140, 0.16); --tint-neg: rgba(236, 127, 98, 0.18); --focus: #E6EEE7;
-    --c-iot: #F2A58E; --c-deliv: #C25F45; --c-team: #7F8B83; --c-int: #F4E7E1; --c-equity: #A9B5AD;
-  }
-}
-:root[data-theme="dark"] {
-  color-scheme: dark;
-  --paper: #0F1813; --card: #131F18; --ink: #E6EEE7; --ink-2: #AAB8AE; --rule: #2A3A30;
-  --forest: #7DB38C; --ember: #EC7F62; --straw: #E9B844; --sage: #8DAF93;
-  --tint-pos: rgba(125, 179, 140, 0.16); --tint-neg: rgba(236, 127, 98, 0.18); --focus: #E6EEE7;
-  --c-iot: #F2A58E; --c-deliv: #C25F45; --c-team: #7F8B83; --c-int: #F4E7E1; --c-equity: #A9B5AD;
-}
-html { scroll-padding-top: env(safe-area-inset-top, 0px); }
-body { margin: 0; background: var(--paper); color: var(--ink); font: 400 15px/1.5 Inter, Arial, sans-serif; }
-*, *::before, *::after { box-sizing: border-box; }
-h1, h2, h3, p { margin: 0; }
-h1 { font: 600 30px/1.1 Fraunces, Georgia, serif; font-variation-settings: "opsz" 48; letter-spacing: -0.01em; }
-h2 { font: 600 24px/1.2 Fraunces, Georgia, serif; font-variation-settings: "opsz" 36; }
-h3 { font: 600 14px/1.3 Inter, Arial, sans-serif; }
-button, input, select { font: inherit; color: inherit; }
-:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
-.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.num, .tabular { font-variant-numeric: tabular-nums; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StrawSetu — AI &amp; IoT Biomass Intelligence Platform | IIT Roorkee Ideastorm</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Google Fonts: Plus Jakarta Sans, Inter, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
-.masthead { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; padding: 28px 32px 24px; max-width: 1400px; margin: 0 auto; border-bottom: 1px solid var(--rule); }
-.masthead p { color: var(--ink-2); margin-top: 6px; }
-.masthead-actions { display: flex; align-items: center; gap: 16px; }
-.saved { font-size: 13px; color: var(--ink-2); }
-.saved:empty { display: none; }
-.btn { padding: 8px 14px; border: 1px solid var(--ink); border-radius: 8px; background: transparent; cursor: pointer; font-size: 14px; }
-.btn:hover { background: var(--ink); color: var(--paper); }
+  <script src="tailwind-config.js"></script>
 
-.layout { display: grid; grid-template-columns: minmax(290px, 340px) minmax(0, 1fr); gap: 56px; max-width: 1400px; margin: 0 auto; padding: 32px 32px 72px; }
-.rail { position: sticky; top: 16px; align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; padding-right: 28px; border-right: 1px solid var(--rule); scrollbar-width: thin; }
-.rail-title { font: 600 20px/1.2 Fraunces, Georgia, serif; font-variation-settings: "opsz" 24; }
-.presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0 4px; }
-.preset { padding: 6px 10px; border: 1px solid var(--rule); border-radius: 999px; background: transparent; cursor: pointer; font-size: 13px; }
-.preset[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.group { padding-top: 22px; }
-.group > h3 { color: var(--ink); margin-bottom: 4px; font-size: 15px; }
-.field { padding: 12px 0 14px; border-top: 1px solid var(--rule); }
-.field-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
-.field-head label { font-weight: 600; font-size: 14px; line-height: 1.3; }
-.src { font-size: 12px; color: var(--ink-2); white-space: nowrap; }
-.src.deck { color: var(--forest); font-weight: 600; }
-.field-body { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
-.field-body input[type="range"] { flex: 1 1 110px; min-width: 90px; accent-color: var(--forest); }
-.field-body input[type="number"], .field-body select, .timing input { width: 112px; padding: 7px 9px; background: var(--card); border: 1px solid var(--rule); border-radius: 6px; font-variant-numeric: tabular-nums; }
-.unit { font-size: 13px; color: var(--ink-2); flex-basis: 100%; }
-.timing-block { padding: 12px 0 14px; border-top: 1px solid var(--rule); }
-.timing-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
-.timing-grid label { display: block; font-size: 12px; color: var(--ink-2); margin-bottom: 2px; }
-.timing-grid input { width: 100%; padding: 5px 4px; font-size: 13px; text-align: right; }
-.share-total { font-size: 13px; margin-top: 8px; color: var(--ink-2); }
-.share-total.bad { color: var(--ember); font-weight: 600; }
-.messages { margin-top: 16px; font-size: 14px; }
-.messages p { padding: 8px 10px; border-left: 3px solid var(--ember); background: var(--tint-neg); border-radius: 0 6px 6px 0; margin-bottom: 8px; }
-.messages p.warn { border-left-color: var(--straw); background: transparent; color: var(--ink-2); }
-
-.main { min-width: 0; }
-.statement { font: 500 clamp(26px, 3.2vw, 38px)/1.18 Fraunces, Georgia, serif; font-variation-settings: "opsz" 60; max-width: 36ch; }
-.season-wrap { margin-top: 28px; overflow-x: auto; padding-bottom: 2px; }
-.season-wrap .label { font-size: 13px; color: var(--ink-2); margin-bottom: 8px; }
-.season { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 4px; list-style: none; margin: 0; padding: 0; }
-.season li { padding: 9px 4px 10px; border-radius: 6px; text-align: center; font-variant-numeric: tabular-nums; }
-.season li.pos { background: var(--tint-pos); }
-.season li.neg { background: var(--tint-neg); }
-.season .m { display: block; font-size: 12px; color: var(--ink-2); }
-.season .v { display: block; font-size: 13px; font-weight: 600; margin-top: 2px; }
-.season li.trough { box-shadow: inset 0 0 0 2px var(--ink); }
-.season li.trough .v { color: var(--ink); }
-
-.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 36px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
-.kpi { padding: 20px 20px 22px; }
-.kpi + .kpi { border-left: 1px solid var(--rule); }
-.kpi:first-child { padding-left: 0; }
-.kpi .k { font-size: 14px; color: var(--ink-2); }
-.kpi .v { font: 600 34px/1.1 Fraunces, Georgia, serif; font-variation-settings: "opsz" 48; margin-top: 8px; font-variant-numeric: tabular-nums; }
-.kpi .s { font-size: 13px; color: var(--ink-2); margin-top: 8px; }
-
-.block { padding-top: 48px; }
-.block-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px 32px; padding-top: 24px; border-top: 1px solid var(--rule); }
-.note { font-size: 14px; color: var(--ink-2); max-width: 58ch; }
-.chart-box { position: relative; height: 340px; margin-top: 18px; }
-.chart-box.short { height: 300px; }
-.chart-box.tall { height: 470px; }
-.split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; }
-.split > div { min-width: 0; }
-.split h3 { margin-bottom: 4px; }
-
-.heat { width: 100%; border-collapse: collapse; margin-top: 16px; font-variant-numeric: tabular-nums; font-size: 14px; }
-.heat caption { text-align: left; font-size: 13px; color: var(--ink-2); padding-bottom: 8px; caption-side: top; }
-.heat th { font-weight: 600; font-size: 13px; color: var(--ink-2); padding: 6px 4px; text-align: center; }
-.heat th[scope="row"] { text-align: left; }
-.heat td { padding: 3px; }
-.heat td button { width: 100%; padding: 11px 6px; border: 2px solid transparent; border-radius: 6px; cursor: pointer; font-variant-numeric: tabular-nums; font-size: 14px; background: none; }
-.heat td button[aria-current="true"] { border-color: var(--ink); font-weight: 700; }
-
-.checks { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 14px; }
-.checks th { text-align: left; font-size: 13px; color: var(--ink-2); font-weight: 600; padding: 0 12px 8px 0; border-bottom: 1px solid var(--rule); }
-.checks td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
-.checks td.name { font-weight: 600; width: 19%; }
-.checks .status { font-weight: 600; }
-.checks .status.differs { color: var(--ember); }
-.checks .status.ok { color: var(--forest); }
-.checks .status.open { color: var(--ink-2); }
-.foot { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--ink-2); max-width: 90ch; }
-
-@media (max-width: 1080px) {
-  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .kpi:nth-child(3) { border-left: 0; padding-left: 0; }
-  .kpi:nth-child(n+3) { border-top: 1px solid var(--rule); }
-}
-@media (max-width: 960px) {
-  .layout { grid-template-columns: minmax(0, 1fr); gap: 32px; padding: 24px 20px 56px; }
-  .rail { position: static; max-height: none; overflow: visible; padding-right: 0; border-right: 0; border-bottom: 1px solid var(--rule); padding-bottom: 20px; }
-  .split { grid-template-columns: minmax(0, 1fr); }
-  .masthead { padding: 24px 20px 20px; }
-  .main { order: 1; }
-  .rail { order: 2; }
-}
-@media (max-width: 640px) {
-  .season { grid-template-columns: repeat(12, 60px); width: max-content; }
-  .season .m { font-size: 11px; }
-  .season .v { font-size: 12px; }
-  .timing-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .kpis { grid-template-columns: minmax(0, 1fr); }
-  .kpi + .kpi, .kpi:nth-child(n+3) { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); }
-  .chart-box, .chart-box.short { height: 280px; }
-  .chart-box.tall { height: 420px; }
-  .heat { font-size: 13px; }
-}
-@media print {
-  .rail, .masthead-actions, .presets, button { display: none !important; }
-  .layout { display: block; }
-  body { background: #fff; color: #000; }
-}
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
-}
-</style>
+  <link rel="stylesheet" href="style.css" />
 </head>
-<body>
-<header class="masthead">
-  <div>
-    <h1>StrawSetu</h1>
-    <p>Year-1 cost and cash-flow model, October to September</p>
-  </div>
-  <div class="masthead-actions">
-    <p class="saved" id="savedNote" aria-live="polite"></p>
-    <button type="button" class="btn" id="resetBtn">Reset to workbook values</button>
-  </div>
-</header>
+<body class="min-h-screen flex flex-col">
 
-<div class="layout">
-  <aside class="rail" aria-label="Inputs">
-    <h2 class="rail-title">Inputs</h2>
-    <p class="note">Change any value and every figure updates. Each input shows where its value came from.</p>
-    <div class="presets" role="group" aria-label="Quick scenarios" id="presets"></div>
-    <div id="controls"></div>
-    <section class="timing-block" aria-labelledby="timingTitle">
-      <h3 id="timingTitle">Monthly timing</h3>
-      <p class="note">Share of straw procured, and share of sales dispatched, by month. Each row must total 100%.</p>
-      <h3 class="split-label" style="margin-top:14px">Straw procured</h3>
-      <div class="timing-grid" id="procGrid"></div>
-      <p class="share-total" id="procTotal"></p>
-      <h3 style="margin-top:14px">Sales dispatched</h3>
-      <div class="timing-grid" id="dispGrid"></div>
-      <p class="share-total" id="dispTotal"></p>
+  <!-- ==================== TOP EXECUTIVE CHROME ==================== -->
+  <header class="no-print sticky top-0 z-40 bg-navy-900 text-white border-b border-gold-500/30 shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand Badge -->
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-gold-400 to-gold-600 flex items-center justify-center text-navy-950 font-display font-extrabold text-sm shadow-md">
+          SS
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="font-display font-extrabold tracking-tight text-base">StrawSetu</span>
+            <span class="text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-tele-ai/20 text-tele-ai border border-tele-ai/40">AI + IoT</span>
+          </div>
+          <p class="text-[11px] text-slate-300 leading-none mt-0.5">Biomass Intelligence Platform &bull; IIT Roorkee Ideastorm</p>
+        </div>
+      </div>
+
+      <!-- Center Slide Counter -->
+      <div class="flex items-center gap-3">
+        <span id="slide-counter" class="font-mono text-xs font-bold px-3 py-1 rounded-lg bg-navy-800 border border-gold-500/30 text-gold-400">01 / 18</span>
+        <span id="slide-title-chip" class="hidden lg:inline-block text-xs text-slate-300 font-medium truncate max-w-[260px]">Hero &amp; 4-State Intelligence Map</span>
+      </div>
+
+      <!-- Right Action Controls -->
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <!-- Quick Jump to Slide 13 Unit Economics -->
+        <button id="btn-jump-s13" title="Jump to Slide 13: Unit Economics & Active Sensors" class="px-2.5 py-1.5 rounded-lg bg-tele-safe/20 hover:bg-tele-safe/30 border border-tele-safe/50 text-xs font-mono font-bold text-tele-safe transition flex items-center gap-1">
+          <span class="w-2 h-2 rounded-full bg-tele-safe animate-pulse"></span>
+          <span class="hidden sm:inline">S13 Sensors</span>
+          <span class="sm:hidden">S13</span>
+        </button>
+
+        <!-- 7-Min Pitch Timer -->
+        <button id="btn-timer" title="Click to Start/Pause 7-Min Pitch Timer (Double-click to reset)" class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 border border-slate-600/50 text-xs font-mono font-semibold text-emerald-400 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M5 3L2 6m20 0l-3-3"/></svg>
+          <span id="timer-display">07:00</span>
+        </button>
+
+        <!-- Slide Grid Overview (G) -->
+        <button id="btn-grid" title="Slide Grid Overview (G)" class="px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 border border-slate-600/50 text-xs font-semibold transition flex items-center gap-1">
+          <svg class="w-3.5 h-3.5 text-gold-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+          <span class="hidden sm:inline">Grid</span>
+        </button>
+
+        <!-- Presenter Notes (N) -->
+        <button id="btn-notes" title="Presenter Q&A Notes (N)" class="px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 border border-slate-600/50 text-xs font-semibold transition flex items-center gap-1">
+          <svg class="w-3.5 h-3.5 text-tele-ai" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span class="hidden sm:inline">Notes</span>
+        </button>
+
+        <!-- Light / Dark Theme Toggle -->
+        <button id="btn-theme" title="Toggle Boardroom Light / Pitch Dark Mode" class="px-2.5 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 border border-slate-600/50 text-xs font-semibold transition flex items-center gap-1">
+          <span id="theme-icon">🌙</span>
+          <span id="theme-label" class="hidden md:inline">Dark</span>
+        </button>
+
+        <!-- Print / Export PDF -->
+        <button id="btn-print" title="Print / Export 16:9 PDF" class="px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-bold shadow transition flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z"/></svg>
+          <span class="hidden sm:inline">PDF</span>
+        </button>
+      </div>
+    </div>
+    <!-- Subtle Gold Progress Bar -->
+    <div class="w-full h-1 bg-navy-950">
+      <div id="progress-bar" class="h-full bg-gradient-to-r from-gold-600 via-gold-400 to-tele-ai transition-all duration-300" style="width: 5.55%;"></div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN SLIDE STAGE ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 pb-24">
+
+    <!-- ==================== SLIDE 1: HERO TITLE & INTERACTIVE 4-STATE MAP ==================== -->
+    <section id="slide-1" class="slide active">
+      <div class="rounded-2xl overflow-hidden shadow-2xl border border-gold-500/30 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white p-6 sm:p-8 lg:p-10">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <!-- Left Hero Copy -->
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-500/15 border border-gold-500/40 text-gold-400 text-xs font-mono font-bold tracking-wider">
+              <span>IIT ROORKEE IDEASTORM</span>
+              <span>&bull;</span>
+              <span>AI + IOT CLIMATE-FINTECH PITCH</span>
+            </div>
+            <h1 class="font-display text-3xl sm:text-4xl lg:text-[2.65rem] font-extrabold leading-[1.12] tracking-tight">
+              Turning Punjab, Haryana, UP &amp; MP's Stubble into <span class="text-gold-400">Bankable, Year-Round</span> Industrial Fuel.
+            </h1>
+            <p class="text-slate-300 text-base sm:text-lg leading-relaxed max-w-2xl">
+              <strong class="text-white">Turning Smoke into Bankable Energy</strong> — powered by Satellite GIS, Edge IoT Telemetry &amp; NBFC Inventory Credit.
+            </p>
+
+            <!-- 3 Hero KPI Pills -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+              <div class="rounded-xl bg-navy-800/90 border border-gold-500/30 p-4">
+                <div class="font-mono text-2xl sm:text-3xl font-extrabold text-gold-400">₹0</div>
+                <div class="text-xs font-semibold text-white mt-1">Field Clearance for Farmers</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">vs ₹1,500–3,000/ac today</div>
+              </div>
+              <div class="rounded-xl bg-navy-800/90 border border-tele-safe/40 p-4">
+                <div class="font-mono text-2xl sm:text-3xl font-extrabold text-tele-safe">&lt;4%</div>
+                <div class="text-xs font-semibold text-white mt-1">Target Storage Spoilage</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">vs 15–25% CEEW baseline</div>
+              </div>
+              <div class="rounded-xl bg-navy-800/90 border border-tele-ai/40 p-4">
+                <div class="font-mono text-2xl sm:text-3xl font-extrabold text-tele-ai">Up to 30%</div>
+                <div class="text-xs font-semibold text-white mt-1">Farmer Carbon Bonus</div>
+                <div class="text-[11px] text-slate-400 mt-0.5">₹90–₹180/t indicative upside</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Interactive 4-State Map + Intelligence Card -->
+          <div class="lg:col-span-5 bg-navy-950/70 rounded-2xl border border-gold-500/30 p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <div class="text-[11px] font-mono font-bold uppercase text-tele-ai">Interactive 4-State Pool</div>
+                <div class="text-sm font-bold text-white">19.7 Mt Ex-Situ Stubble Belt</div>
+              </div>
+              <span class="text-[11px] text-slate-400">Click a state &darr;</span>
+            </div>
+
+            <!-- Custom Inline SVG Schematic Map of North/Central India 4-State Belt -->
+            <div class="relative w-full bg-navy-900/80 rounded-xl border border-slate-700/60 p-3">
+              <svg viewBox="0 0 360 220" class="w-full h-44" role="img" aria-label="Interactive 4-state stubble belt map">
+                <!-- Subtle grid -->
+                <defs>
+                  <pattern id="mapGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                    <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(148,163,184,0.08)" stroke-width="0.8"/>
+                  </pattern>
+                </defs>
+                <rect width="360" height="220" fill="url(#mapGrid)" rx="8"/>
+
+                <!-- Punjab (Top-Left) -->
+                <path id="map-PB" data-state="PB" class="map-state" d="M 55 25 L 112 18 L 128 52 L 106 86 L 62 78 L 46 52 Z" fill="#D4A843" stroke="#0B162C" stroke-width="2.5"/>
+                <text x="86" y="52" text-anchor="middle" fill="#0B162C" font-size="11" font-weight="800" pointer-events="none">PB</text>
+                <text x="86" y="65" text-anchor="middle" fill="#0B162C" font-size="9" font-family="JetBrains Mono" font-weight="700" pointer-events="none">10.6 Mt</text>
+
+                <!-- Haryana (Below-Right of PB) -->
+                <path id="map-HR" data-state="HR" class="map-state" d="M 106 86 L 128 52 L 154 68 L 150 116 L 112 124 L 94 102 Z" fill="#1B325E" stroke="#94A3B8" stroke-width="1.8"/>
+                <text x="126" y="92" text-anchor="middle" fill="#F8FAFC" font-size="10" font-weight="700" pointer-events="none">HR</text>
+                <text x="126" y="104" text-anchor="middle" fill="#CBD5E1" font-size="8.5" font-family="JetBrains Mono" pointer-events="none">2.7 Mt</text>
+
+                <!-- Uttar Pradesh (East) -->
+                <path id="map-UP" data-state="UP" class="map-state" d="M 154 68 L 235 62 L 315 104 L 298 142 L 210 138 L 150 116 Z" fill="#1B325E" stroke="#94A3B8" stroke-width="1.8"/>
+                <text x="228" y="104" text-anchor="middle" fill="#F8FAFC" font-size="11" font-weight="700" pointer-events="none">UP</text>
+                <text x="228" y="117" text-anchor="middle" fill="#CBD5E1" font-size="9" font-family="JetBrains Mono" pointer-events="none">3.9 Mt</text>
+
+                <!-- Madhya Pradesh (South) -->
+                <path id="map-MP" data-state="MP" class="map-state" d="M 112 124 L 150 116 L 210 138 L 245 162 L 222 204 L 122 198 L 92 162 Z" fill="#1B325E" stroke="#94A3B8" stroke-width="1.8"/>
+                <text x="168" y="164" text-anchor="middle" fill="#F8FAFC" font-size="11" font-weight="700" pointer-events="none">MP</text>
+                <text x="168" y="177" text-anchor="middle" fill="#CBD5E1" font-size="9" font-family="JetBrains Mono" pointer-events="none">2.5 Mt</text>
+
+                <!-- Delhi-NCR Airshed Marker -->
+                <circle cx="152" cy="108" r="4.5" fill="#EF4444" stroke="#FFF" stroke-width="1.2"/>
+                <text x="152" y="124" text-anchor="middle" fill="#FCA5A5" font-size="7.5" font-weight="700">NCR</text>
+              </svg>
+            </div>
+
+            <!-- Dynamic State Intelligence Card -->
+            <div id="state-intel-card" class="rounded-xl bg-navy-800/90 border border-gold-500/40 p-4 text-xs space-y-2">
+              <div class="flex items-center justify-between">
+                <span id="intel-name" class="font-display font-extrabold text-base text-gold-400">Punjab (Y1 Launch Pilot)</span>
+                <span id="intel-tonnage" class="font-mono font-bold px-2 py-0.5 rounded bg-gold-500/20 text-gold-400">10.6 Mt Ex-Situ</span>
+              </div>
+              <div class="grid grid-cols-2 gap-2 pt-1">
+                <div>
+                  <div class="text-slate-400 text-[10px] uppercase">Target Districts</div>
+                  <div id="intel-districts" class="text-white font-semibold mt-0.5">Jalandhar, Ludhiana, Amritsar</div>
+                </div>
+                <div>
+                  <div class="text-slate-400 text-[10px] uppercase">Subsidy Track</div>
+                  <div id="intel-subsidy" class="text-tele-safe font-semibold mt-0.5">80% CRM CHC + 65% NABARD SPV</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
     </section>
-    <div class="messages" id="messages" aria-live="polite"></div>
+
+    <!-- ==================== SLIDE 2: THE PROBLEM (VERIFIED 2026 DATA) ==================== -->
+    <section id="slide-2" class="slide">
+      <div class="exec-card rounded-2xl p-6 sm:p-8 shadow-lg">
+        <div class="flex flex-wrap items-end justify-between gap-4 border-b border-var pb-4 mb-5">
+          <div>
+            <div class="text-xs font-mono font-bold uppercase tracking-wider text-gold-600">02 &bull; The Problem (Verified 2026 Data)</div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-1">Why Stubble Burning Persists: The 15-Day Economic Trap</h2>
+          </div>
+          <div class="px-4 py-2 rounded-xl bg-navy-900 text-white text-xs font-mono">
+            <span class="text-gold-400 font-bold">Asymmetry:</span> ₹1,500–3,000/ac Clearing vs <span class="text-tele-crit font-bold">₹0 / 30-Min Burning</span>
+          </div>
+        </div>
+
+        <!-- Hero Asymmetry Banner -->
+        <div class="rounded-xl bg-navy-900 text-white p-4 sm:p-5 mb-5 flex flex-wrap items-center justify-between gap-4 border-l-4 border-gold-500">
+          <div class="max-w-3xl">
+            <div class="text-xs font-mono uppercase text-gold-400 font-bold">The Rational Farmer Paradox</div>
+            <p class="text-sm sm:text-base mt-1 text-slate-200">
+              In Punjab's strict <strong class="text-white">15-day harvest-to-wheat window</strong>, even <strong class="text-tele-warn">₹25,000 fines</strong> and legal bans fail — for a small farmer facing ₹3,000/acre clearing costs, burning in 30 minutes at ₹0 remains economically rational.
+            </p>
+          </div>
+          <div class="font-mono text-right">
+            <div class="text-2xl font-extrabold text-gold-400">19.7 Mt</div>
+            <div class="text-[11px] text-slate-300">7.88M Acres @ 2.5 t/ac</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- 3 Verified Proof Cards -->
+          <div class="lg:col-span-5 space-y-3.5 flex flex-col justify-between">
+            <div class="exec-subtle rounded-xl p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase text-tele-crit">Fire Spike Despite Spend</span>
+                <span class="font-mono font-extrabold text-lg text-tele-crit">+34% YoY</span>
+              </div>
+              <p class="text-xs text-sec mt-1.5 leading-relaxed">
+                Punjab farm fires spiked +34% YoY as of Nov 2026 despite <strong>₹4,266 Cr</strong> spent on CRM machinery. Meanwhile, <strong>30% brick-kiln</strong> (Nov 2026) &amp; <strong>7% thermal power</strong> co-firing mandates face acute fuel deficits.
+              </p>
+              <div class="text-[10px] font-mono text-mut mt-1.5">Sources: Outlook Business Dec 2026 · DA&amp;FW Feb 2026 · CEEW 2025</div>
+            </div>
+
+            <div class="exec-subtle rounded-xl p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase text-tele-warn">Storage Collapse (Unbankable)</span>
+                <span class="font-mono font-extrabold text-lg text-tele-warn">15–25% Loss</span>
+              </div>
+              <p class="text-xs text-sec mt-1.5 leading-relaxed">
+                CEEW field survey of 8 major Punjab biomass plants (30k–230k MT) confirmed <strong>15–25% annual bale spoilage &amp; spontaneous fire loss</strong> in unmonitored open stacks, blocking institutional bank credit.
+              </p>
+              <div class="text-[10px] font-mono text-mut mt-1.5">Source: CEEW Punjab Biomass Field Survey, Sept 2025</div>
+            </div>
+
+            <div class="exec-subtle rounded-xl p-4">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase text-gold-600">4-State Ex-Situ Pool</span>
+                <span class="font-mono font-extrabold text-lg">19.7 Mt / yr</span>
+              </div>
+              <p class="text-xs text-sec mt-1.5 leading-relaxed">
+                Harvested in 3 weeks (Oct–Nov), yet factories consume fuel evenly over 12 months — creating a massive <strong>working-capital &amp; storage mismatch</strong>.
+              </p>
+            </div>
+          </div>
+
+          <!-- Chart.js Bar + Line: 12-Month Harvest Glut vs Smooth Demand -->
+          <div class="lg:col-span-7 exec-subtle rounded-xl p-4 flex flex-col">
+            <div class="flex items-center justify-between mb-2">
+              <h3 class="text-sm font-bold">12-Month Harvest Glut vs. Smooth Industrial Demand (Mt/mo)</h3>
+              <span class="text-[11px] font-mono text-mut">Total = 19.7 Mt/yr</span>
+            </div>
+            <div class="relative flex-1 min-h-[260px]">
+              <canvas id="chart-s2-glut"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 3: WHY EXISTING SOLUTIONS FAIL ==================== -->
+    <section id="slide-3" class="slide">
+      <div class="exec-card rounded-2xl p-6 sm:p-8 shadow-lg">
+        <div class="border-b border-var pb-4 mb-6">
+          <div class="text-xs font-mono font-bold uppercase tracking-wider text-gold-600">03 &bull; Structural Market Gaps</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-1">Why Existing Solutions Fail Small Farmers &amp; Factories</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mb-6">
+          <!-- Gap 1 -->
+          <div class="exec-subtle rounded-2xl p-6 flex flex-col justify-between border-t-4 border-t-tele-crit">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-tele-crit/15 text-tele-crit">GAP 01</span>
+                <span class="font-mono text-xs font-bold text-mut">Avg ~1.9 Acres</span>
+              </div>
+              <h3 class="font-display text-lg font-extrabold mb-2">Subsidized CHC Machines</h3>
+              <p class="text-sm text-sec leading-relaxed">
+                Capital is subsidized (80%), yet small farmers (avg <strong>~1.9 acres</strong> in the belt) still pay <strong>₹1,500–₹3,000/acre</strong> in rental fees and face chaotic dispatch. Under-5-acre plots cannot justify a baler trip.
+              </p>
+            </div>
+            <div class="mt-5 pt-3 border-t border-var text-xs font-bold text-tele-crit">
+              Result: Locks out small &amp; marginal farms
+            </div>
+          </div>
+
+          <!-- Gap 2 -->
+          <div class="exec-subtle rounded-2xl p-6 flex flex-col justify-between border-t-4 border-t-tele-warn">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-tele-warn/15 text-tele-warn">GAP 02</span>
+                <span class="font-mono text-xs font-bold text-mut">20–25 Days</span>
+              </div>
+              <h3 class="font-display text-lg font-extrabold mb-2">Bio-Decomposers</h3>
+              <p class="text-sm text-sec leading-relaxed">
+                Require <strong>20–25 days</strong> under typical field conditions (IARI trials show 14–21 days only under optimal dose &amp; moisture) — directly missing Punjab's strict <strong>15-day wheat-sowing window</strong>.
+              </p>
+            </div>
+            <div class="mt-5 pt-3 border-t border-var text-xs font-bold text-tele-warn">
+              Result: Too slow for wheat sowing deadline
+            </div>
+          </div>
+
+          <!-- Gap 3 -->
+          <div class="exec-subtle rounded-2xl p-6 flex flex-col justify-between border-t-4 border-t-gold-500">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="font-mono text-xs font-bold px-2.5 py-1 rounded bg-gold-500/15 text-gold-600">GAP 03</span>
+                <span class="font-mono text-xs font-bold text-mut">&gt;20% Moisture</span>
+              </div>
+              <h3 class="font-display text-lg font-extrabold mb-2">Informal Aggregators</h3>
+              <p class="text-sm text-sec leading-relaxed">
+                Open-field dumping with zero sensor telemetry leads to <strong>&gt;20% moisture rejection</strong> at factory gates and <strong>15–25% rot/fire loss</strong> (CEEW), making inventory completely unbankable.
+              </p>
+            </div>
+            <div class="mt-5 pt-3 border-t border-var text-xs font-bold text-gold-600">
+              Result: High gate rejection &amp; zero bank credit
+            </div>
+          </div>
+        </div>
+
+        <!-- Navy & Gold Bottom Banner -->
+        <div class="rounded-2xl bg-gradient-to-r from-navy-950 via-navy-900 to-navy-800 text-white p-5 sm:p-6 border border-gold-500/40 flex flex-wrap items-center justify-between gap-4">
+          <div class="text-base sm:text-lg font-display font-bold">
+            StrawSetu closes all three gaps with <span class="text-gold-400">AI-clustered 50-acre blocks</span>, <span class="text-tele-safe">₹0 farm-gate possession</span>, and <span class="text-tele-ai">IoT-verified bankable hubs</span>.
+          </div>
+          <span class="font-mono text-xs font-bold px-3 py-1.5 rounded-lg bg-gold-500 text-navy-950">3-in-1 Structural Fix</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 4: OUR SOLUTION & INTERACTIVE GRADE / FARMER SIMULATOR ==================== -->
+    <section id="slide-4" class="slide">
+      <div class="exec-card rounded-2xl p-6 sm:p-8 shadow-lg space-y-5">
+        <div class="flex flex-wrap items-end justify-between gap-3 border-b border-var pb-3">
+          <div>
+            <div class="text-xs font-mono font-bold uppercase tracking-wider text-gold-600">04 &bull; Solution &amp; Interactive Economics</div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-1">Farm-to-Factory Biomass Bridge &amp; Grade Simulator</h2>
+          </div>
+          <span class="text-xs font-mono px-2.5 py-1 rounded bg-tele-safe/15 text-tele-safe font-bold">Interactive Calculator Live</span>
+        </div>
+
+        <!-- Prominent Gold-Bordered Callout Box -->
+        <div class="rounded-xl bg-navy-900 text-white p-4 border-2 border-gold-500 shadow-md">
+          <div class="text-xs font-mono font-bold uppercase text-gold-400">Key Structural Shift</div>
+          <p class="text-sm sm:text-base font-semibold mt-0.5">
+            StrawSetu takes legal possession of straw at the farm gate. Farmers pay <span class="text-gold-400">₹0</span> for baling or storage — StrawSetu owns, grades, insures, and finances the inventory.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: 3-Grade Price Ladder Table + Farmer Switching Logic -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="overflow-x-auto rounded-xl border border-var">
+              <table class="w-full text-xs sm:text-sm text-left">
+                <thead class="bg-navy-900 text-white text-[11px] uppercase font-mono">
+                  <tr>
+                    <th class="px-3 py-2.5">Grade</th>
+                    <th class="px-3 py-2.5">Moisture</th>
+                    <th class="px-3 py-2.5">Dry Matter</th>
+                    <th class="px-3 py-2.5 text-right">B2B Price</th>
+                    <th class="px-3 py-2.5">Farmer Carbon</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y border-var">
+                  <tr>
+                    <td class="px-3 py-2.5 font-bold text-tele-safe">Premium Dry</td>
+                    <td class="px-3 py-2.5 font-mono">12–16%</td>
+                    <td class="px-3 py-2.5 font-mono">~84–88%</td>
+                    <td class="px-3 py-2.5 text-right font-mono font-bold">₹2,700/t</td>
+                    <td class="px-3 py-2.5 font-mono text-xs">30% (₹90–180/t)</td>
+                  </tr>
+                  <tr class="exec-subtle">
+                    <td class="px-3 py-2.5 font-bold text-gold-600">Boiler Grade</td>
+                    <td class="px-3 py-2.5 font-mono">16–20%</td>
+                    <td class="px-3 py-2.5 font-mono">~80–84%</td>
+                    <td class="px-3 py-2.5 text-right font-mono font-bold">₹2,420/t*</td>
+                    <td class="px-3 py-2.5 font-mono text-xs">25% (₹75–150/t)</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3 py-2.5 font-bold text-tele-warn">Wet-Bale Tier</td>
+                    <td class="px-3 py-2.5 font-mono">&gt;20%</td>
+                    <td class="px-3 py-2.5 font-mono">&lt;80%</td>
+                    <td class="px-3 py-2.5 text-right font-mono font-bold">₹2,100/t</td>
+                    <td class="px-3 py-2.5 font-mono text-xs">15% (₹45–90/t)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="exec-subtle rounded-xl p-3.5 text-xs text-sec leading-relaxed">
+              <strong class="text-gold-600 uppercase font-mono text-[11px] block mb-1">Why Farmers Switch Immediately:</strong>
+              Paddy stubble has near-zero alternative fodder value (unlike wheat <em>turi</em>) and costs ₹1,500–3,000/ac to clear. StrawSetu's <strong>₹0 clearance + ₹225–450/ac carbon upside</strong> beats burning with zero farmer effort.
+            </div>
+          </div>
+
+          <!-- Right: Interactive Grade Mix & Farmer Payout Calculator -->
+          <div class="lg:col-span-5 rounded-xl bg-navy-900 text-white p-5 border border-gold-500/40 space-y-4">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-mono font-bold uppercase text-gold-400">Grade &amp; Farmer Simulator</span>
+              <span class="text-[11px] font-mono text-tele-ai">2.5 t/acre</span>
+            </div>
+
+            <!-- Sliders -->
+            <div class="space-y-3 text-xs">
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span class="text-slate-300">Farmer Acreage</span>
+                  <span id="calc-acres-val" class="font-mono font-bold text-gold-400">10 acres (25.0 t)</span>
+                </div>
+                <input id="calc-acres" type="range" min="2" max="50" value="10" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span class="text-tele-safe">Premium Dry (₹2,700/t)</span>
+                  <span id="calc-prem-val" class="font-mono font-bold">24%</span>
+                </div>
+                <input id="calc-prem" type="range" min="0" max="80" value="24" class="w-full" />
+              </div>
+              <div>
+                <div class="flex justify-between mb-1">
+                  <span class="text-gold-400">Boiler Grade (₹2,420/t)</span>
+                  <span id="calc-boil-val" class="font-mono font-bold">55%</span>
+                </div>
+                <input id="calc-boil" type="range" min="0" max="100" value="55" class="w-full" />
+              </div>
+              <div class="flex justify-between text-[11px] text-slate-400">
+                <span>Wet-Bale Remainder (₹2,100/t):</span>
+                <span id="calc-wet-val" class="font-mono font-bold text-tele-warn">21%</span>
+              </div>
+            </div>
+
+            <!-- Live Outputs -->
+            <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-700">
+              <div class="bg-navy-800 rounded-lg p-2.5">
+                <div class="text-[10px] text-slate-400 uppercase">Farmer Clearing Saved</div>
+                <div id="calc-saved" class="font-mono font-extrabold text-sm text-tele-safe mt-0.5">₹15k – ₹30k</div>
+              </div>
+              <div class="bg-navy-800 rounded-lg p-2.5">
+                <div class="text-[10px] text-slate-400 uppercase">Farmer Carbon Upside</div>
+                <div id="calc-carbon" class="font-mono font-extrabold text-sm text-tele-ai mt-0.5">₹1,838 – ₹3,675</div>
+              </div>
+              <div class="col-span-2 bg-navy-800 rounded-lg p-2.5 border border-gold-500/40 flex items-center justify-between">
+                <span class="text-[11px] text-slate-300">StrawSetu Blended B2B Realization:</span>
+                <span id="calc-blended" class="font-mono font-extrabold text-base text-gold-400">₹2,420/t</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 5: THE 4-LAYER AI & IOT OPERATING SYSTEM ==================== -->
+    <section id="slide-5" class="slide">
+      <div class="exec-card rounded-2xl p-6 sm:p-8 shadow-lg space-y-6">
+        <div class="flex flex-wrap items-end justify-between gap-3 border-b border-var pb-4">
+          <div>
+            <div class="text-xs font-mono font-bold uppercase tracking-wider text-tele-ai">05 &bull; Flagship Technology Architecture</div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-1">The 4-Layer AI &amp; IoT Biomass Operating System</h2>
+          </div>
+          <span class="text-xs font-mono text-mut">Click any layer to inspect architecture specs &darr;</span>
+        </div>
+
+        <!-- 4 Clickable Pipeline Nodes -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <button data-layer="1" class="layer-btn text-left rounded-xl p-4 border-2 border-gold-500 bg-navy-900 text-white shadow-md transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-xs font-bold text-gold-400">STAGE 01</span>
+              <span class="text-lg">🛰️</span>
+            </div>
+            <div class="font-display font-bold text-sm">Satellite GIS &amp; AI Harvest Predictor</div>
+            <div class="text-[11px] text-slate-300 mt-1">Sentinel-2 NDVI + 50-acre clustering</div>
+          </button>
+
+          <button data-layer="2" class="layer-btn text-left rounded-xl p-4 exec-subtle hover:border-gold-500/60 transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-xs font-bold text-tele-ai">STAGE 02</span>
+              <span class="text-lg">📡</span>
+            </div>
+            <div class="font-display font-bold text-sm">Edge IoT Deep-Stack Telemetry</div>
+            <div class="text-[11px] text-sec mt-1">4 probes + LoRaWAN + 72h offline log</div>
+          </button>
+
+          <button data-layer="3" class="layer-btn text-left rounded-xl p-4 exec-subtle hover:border-gold-500/60 transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-xs font-bold text-tele-warn">STAGE 03</span>
+              <span class="text-lg">🔥</span>
+            </div>
+            <div class="font-display font-bold text-sm">Predictive AI Fire &amp; Spoilage Engine</div>
+            <div class="text-[11px] text-sec mt-1">45°C Alert &rarr; 60°C Vent &rarr; 90°C Extinguish</div>
+          </button>
+
+          <button data-layer="4" class="layer-btn text-left rounded-xl p-4 exec-subtle hover:border-gold-500/60 transition">
+            <div class="flex items-center justify-between mb-2">
+              <span class="font-mono text-xs font-bold text-tele-safe">STAGE 04</span>
+              <span class="text-lg">🏦</span>
+            </div>
+            <div class="font-display font-bold text-sm">AI Digital Twin &amp; NBFC Collateral API</div>
+            <div class="text-[11px] text-sec mt-1">0–100 Health Score &rarr; 65% LTV Credit</div>
+          </button>
+        </div>
+
+        <!-- Deep-Dive Active Spec Panel -->
+        <div id="layer-detail-panel" class="rounded-2xl bg-navy-900 text-white p-6 border border-gold-500/40 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-8 space-y-2">
+            <div id="layer-badge" class="inline-block font-mono text-xs font-bold px-2.5 py-0.5 rounded bg-gold-500/20 text-gold-400">STAGE 01 &bull; SATELLITE GIS &amp; DISPATCH AI</div>
+            <h3 id="layer-title" class="font-display text-xl sm:text-2xl font-extrabold">Sentinel-2 NDVI Maturity &amp; Contiguous 50-Acre Clustering</h3>
+            <p id="layer-desc" class="text-sm text-slate-300 leading-relaxed">
+              Combines Sentinel-2 NDVI crop-maturity indices with hyperlocal weather APIs to predict harvest readiness 10 days ahead. Automatically clusters fragmented 1.9-acre farms into contiguous 50-acre CHC baling blocks via WhatsApp slot booking — eliminating deadhead baler travel.
+            </p>
+          </div>
+          <div class="lg:col-span-4 bg-navy-800 rounded-xl p-4 border border-slate-700 space-y-2 font-mono text-xs">
+            <div class="text-slate-400 uppercase text-[10px]">Key Technical Specs</div>
+            <div id="layer-spec-1" class="text-tele-ai">&bull; 10-day harvest lead-time forecast</div>
+            <div id="layer-spec-2" class="text-tele-safe">&bull; 50-acre contiguous CHC blocks</div>
+            <div id="layer-spec-3" class="text-gold-400">&bull; WhatsApp ₹0 farmer slot lock</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 6: LIVE INTERACTIVE IOT HUB DIGITAL TWIN ==================== -->
+    <section id="slide-6" class="slide">
+      <div class="rounded-2xl bg-navy-950 text-white p-5 sm:p-7 shadow-2xl border border-tele-ai/40 space-y-5">
+        <!-- Cockpit Header -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+          <div class="flex items-center gap-3">
+            <span class="w-3 h-3 rounded-full bg-tele-safe animate-pulse"></span>
+            <div>
+              <div class="text-[11px] font-mono font-bold uppercase text-tele-ai">06 &bull; Live Interactive Digital Twin</div>
+              <h2 class="font-display text-xl sm:text-2xl font-extrabold">Hub-01: Jalandhar Cluster (500 Tonnes &bull; 2 IoT Kits Online)</h2>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button data-preset="normal" class="twin-preset px-2.5 py-1 rounded-lg bg-tele-safe/20 hover:bg-tele-safe/30 text-tele-safe border border-tele-safe/40 text-xs font-mono font-bold">Normal Dry</button>
+            <button data-preset="warn45" class="twin-preset px-2.5 py-1 rounded-lg bg-gold-500/20 hover:bg-gold-500/30 text-gold-400 border border-gold-500/40 text-xs font-mono font-bold">45°C Alert</button>
+            <button data-preset="vent60" class="twin-preset px-2.5 py-1 rounded-lg bg-tele-warn/20 hover:bg-tele-warn/30 text-tele-warn border border-tele-warn/40 text-xs font-mono font-bold">60°C Vent</button>
+            <button data-preset="fire90" class="twin-preset px-2.5 py-1 rounded-lg bg-tele-crit/20 hover:bg-tele-crit/30 text-tele-crit border border-tele-crit/40 text-xs font-mono font-bold">90°C Fire</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left Controls -->
+          <div class="lg:col-span-5 bg-navy-900 rounded-xl p-5 border border-slate-800 space-y-5">
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-300 font-semibold">Core Stack Temperature</span>
+                <span id="twin-temp-val" class="font-mono font-extrabold text-base text-tele-safe">34°C</span>
+              </div>
+              <input id="twin-temp" type="range" min="25" max="95" value="34" class="w-full" />
+              <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
+                <span>25°C Safe</span><span>45°C Alert</span><span>60°C Vent</span><span>95°C Fire</span>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs mb-1.5">
+                <span class="text-slate-300 font-semibold">Internal Stack Moisture</span>
+                <span id="twin-moist-val" class="font-mono font-extrabold text-base text-tele-ai">14%</span>
+              </div>
+              <input id="twin-moist" type="range" min="10" max="28" value="14" class="w-full" />
+              <div class="flex justify-between text-[10px] font-mono text-slate-400 mt-1">
+                <span>10% Prem Dry</span><span>18% Boiler</span><span>28% Wet/Rot</span>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-800 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-semibold text-white">Rural Backhaul Mode</div>
+                <div id="twin-conn-sub" class="text-[11px] font-mono text-tele-safe">4G + LoRaWAN Cloud Sync Active</div>
+              </div>
+              <button id="twin-conn-toggle" class="px-3 py-1.5 rounded-lg bg-navy-800 border border-tele-ai/50 text-xs font-mono font-bold text-tele-ai hover:bg-navy-700">
+                Simulate 4G Outage
+              </button>
+            </div>
+
+            <!-- Simulated WhatsApp Alert Preview -->
+            <div class="rounded-xl bg-navy-950 p-3.5 border border-slate-800 text-xs space-y-1">
+              <div class="flex items-center justify-between text-[10px] font-mono text-slate-400">
+                <span>WHATSAPP HUB OPS BOT</span>
+                <span id="twin-wa-time">LIVE TELEMETRY</span>
+              </div>
+              <p id="twin-wa-msg" class="text-slate-200 font-mono text-[11px] leading-relaxed">
+                [OK] Hub-01 Jalandhar: Core 34°C, RH 14% (Premium Dry). All 4 probes nominal. NBFC Collateral API synced.
+              </p>
+            </div>
+          </div>
+
+          <!-- Right Reactive Telemetry Dashboard -->
+          <div class="lg:col-span-7 space-y-4">
+            <!-- Escalation Action Banner -->
+            <div id="twin-banner" class="rounded-xl p-4 border bg-tele-safe/15 border-tele-safe/50 flex items-center justify-between gap-3">
+              <div>
+                <div id="twin-status-label" class="font-mono text-xs font-extrabold uppercase text-tele-safe">STATUS: OPTIMAL — BANKABLE COLLATERAL</div>
+                <div id="twin-sop-text" class="text-sm font-semibold text-white mt-0.5">No intervention required. Continuous 15-min LoRaWAN telemetry active.</div>
+              </div>
+              <span id="twin-grade-tag" class="font-mono text-xs font-bold px-3 py-1 rounded-lg bg-tele-safe text-navy-950 whitespace-nowrap">Premium Dry</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- 4-Zone Stack Heatmap SVG -->
+              <div class="bg-navy-900 rounded-xl p-4 border border-slate-800">
+                <div class="text-[11px] font-mono uppercase text-slate-400 mb-2">4-Zone Deep-Stack Heatmap</div>
+                <svg viewBox="0 0 220 120" class="w-full h-28">
+                  <rect id="hm-z1" x="8" y="8" width="98" height="48" rx="6" fill="#10B981" fill-opacity="0.85" stroke="#071021" stroke-width="2"/>
+                  <text x="57" y="30" text-anchor="middle" fill="#071021" font-size="10" font-weight="800" font-family="JetBrains Mono">ZONE A</text>
+                  <text id="hm-t1" x="57" y="45" text-anchor="middle" fill="#071021" font-size="10" font-weight="700" font-family="JetBrains Mono">32°C</text>
+
+                  <rect id="hm-z2" x="114" y="8" width="98" height="48" rx="6" fill="#10B981" fill-opacity="0.95" stroke="#071021" stroke-width="2"/>
+                  <text x="163" y="30" text-anchor="middle" fill="#071021" font-size="10" font-weight="800" font-family="JetBrains Mono">CORE B</text>
+                  <text id="hm-t2" x="163" y="45" text-anchor="middle" fill="#071021" font-size="10" font-weight="700" font-family="JetBrains Mono">34°C</text>
+
+                  <rect id="hm-z3" x="8" y="64" width="98" height="48" rx="6" fill="#10B981" fill-opacity="0.8" stroke="#071021" stroke-width="2"/>
+                  <text x="57" y="86" text-anchor="middle" fill="#071021" font-size="10" font-weight="800" font-family="JetBrains Mono">ZONE C</text>
+                  <text id="hm-t3" x="57" y="101" text-anchor="middle" fill="#071021" font-size="10" font-weight="700" font-family="JetBrains Mono">31°C</text>
+
+                  <rect id="hm-z4" x="114" y="64" width="98" height="48" rx="6" fill="#10B981" fill-opacity="0.9" stroke="#071021" stroke-width="2"/>
+                  <text x="163" y="86" text-anchor="middle" fill="#071021" font-size="10" font-weight="800" font-family="JetBrains Mono">ZONE D</text>
+                  <text id="hm-t4" x="163" y="101" text-anchor="middle" fill="#071021" font-size="10" font-weight="700" font-family="JetBrains Mono">33°C</text>
+                </svg>
+              </div>
+
+              <!-- NBFC Collateral Score & Spoilage Metrics -->
+              <div class="bg-navy-900 rounded-xl p-4 border border-slate-800 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-mono uppercase text-slate-400">NBFC Collateral Score</span>
+                  <span id="twin-score-num" class="font-mono text-2xl font-extrabold text-tele-safe">96 / 100</span>
+                </div>
+                <div class="w-full h-2.5 bg-navy-950 rounded-full overflow-hidden my-2">
+                  <div id="twin-score-bar" class="h-full bg-tele-safe transition-all duration-200" style="width: 96%;"></div>
+                </div>
+                <div class="space-y-1.5 text-xs">
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">Credit Status:</span>
+                    <span id="twin-ltv" class="font-mono font-bold text-tele-safe">65% LTV Approved</span>
+                  </div>
+                  <div class="flex justify-between">
+                    <span class="text-slate-400">Projected Spoilage:</span>
+                    <span id="twin-spoilage" class="font-mono font-bold text-white">2.1% (vs 15–25%)</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 7: ONLINE BENCHMARKS & ECOSYSTEM INSPIRATION ==================== -->
+    <section id="slide-7" class="slide">
+      <div class="exec-card rounded-2xl p-6 sm:p-8 shadow-lg">
+        <div class="border-b border-var pb-4 mb-6">
+          <div class="text-xs font-mono font-bold uppercase tracking-wider text-gold-600">07 &bull; Ecosystem Benchmarks</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-1">Global &amp; Indian Climate-Tech Leaders Studied</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="exec-subtle rounded-xl p-5 border-l-4 border-l-gold-500">
+            <div class="flex justify-between items-center mb-1.5">
+              <h3 class="font-display font-extrabold text-base">BiofuelCircle (India)</h3>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-gold-500/15 text-gold-600 font-bold">50 Biomass Banks FY26</span>
+            </div>
+            <p class="text-xs text-sec mb-2">1,300+ suppliers, 400+ buyers; Satellite GIS + digital marketplace.</p>
+            <div class="text-xs space-y-1 pt-2 border-t border-var">
+              <div><strong>Adopted:</strong> Decentralized Biomass Banks &amp; GIS mapping.</div>
+              <div class="text-tele-safe font-semibold"><strong>StrawSetu Edge:</strong> Farm-gate ₹0 possession + telemetry-collateralized NBFC credit.</div>
+            </div>
+          </div>
+
+          <div class="exec-subtle rounded-xl p-5 border-l-4 border-l-navy-700">
+            <div class="flex justify-between items-center mb-1.5">
+              <h3 class="font-display font-extrabold text-base">PRESPL (India)</h3>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-navy-900 text-gold-400 font-bold">US DFC $10M Guarantee</span>
+            </div>
+            <p class="text-xs text-sec mb-2">Vertically integrated biomass ESCO, Sun Pharma Ropar BOOT steam plant, BiocharIND MRV.</p>
+            <div class="text-xs space-y-1 pt-2 border-t border-var">
+              <div><strong>Adopted:</strong> Institutional credit guarantees &amp; industrial anchor contracts.</div>
+              <div class="text-tele-safe font-semibold"><strong>StrawSetu Edge:</strong> Asset-light CHC/Panchayat hub scaling vs heavy plant CapEx.</div>
+            </div>
+          </div>
+
+          <div class="exec-subtle rounded-xl p-5 border-l-4 border-l-tele-safe">
+            <div class="flex justify-between items-center mb-1.5">
+              <h3 class="font-display font-extrabold text-base">Takachar (MIT / Global)</h3>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-tele-safe/15 text-tele-safe font-bold">Earthshot Winner</span>
+            </div>
+            <p class="text-xs text-sec mb-2">Portable decentralized hardware + IoT controls + rural carbon credit sharing.</p>
+            <div class="text-xs space-y-1 pt-2 border-t border-var">
+              <div><strong>Adopted:</strong> Rural carbon-bonus alignment with smallholders.</div>
+              <div class="text-tele-safe font-semibold"><strong>StrawSetu Edge:</strong> High-throughput industrial baling built for Punjab's 15-day crunch.</div>
+            </div>
+          </div>
+
+          <div class="exec-subtle rounded-xl p-5 border-l-4 border-l-tele-ai">
+            <div class="flex justify-between items-center mb-1.5">
+              <h3 class="font-display font-extrabold text-base">Godaam (TIH IITB) &amp; Fasal / Intello Labs</h3>
+              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-tele-ai/15 text-tele-ai font-bold">Agri-IoT &amp; AI QC</span>
+            </div>
+            <p class="text-xs text-sec mb-2">Solar LoRa/4G post-harvest storage IoT, ML spoilage alerts, AI quality grading.</p>
+            <div class="text-xs space-y-1 pt-2 border-t border-var">
+              <div><strong>Adopted:</strong> Edge-logging storage telemetry &amp; digital grading certificates.</div>
+              <div class="text-tele-safe font-semibold"><strong>StrawSetu Edge:</strong> Deep-stack fire-prevention telemetry tied directly to working-capital finance.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 8: ASSET-LIGHT PARTNERSHIP STACK & FIELD OPS ==================== -->
+    <section id="slide-8" class="slide">
+      <div class="exec-card rounded-2xl p-6 sm:p-8 shadow-lg">
+        <div class="border-b border-var pb-4 mb-6">
+          <div class="text-xs font-mono font-bold uppercase tracking-wider text-gold-600">08 &bull; Execution Ecosystem</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-1">Asset-Light Partnership Stack &amp; Lean Field Ops</h2>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-6">
+          <div class="exec-subtle rounded-xl p-5 space-y-2">
+            <div class="text-xs font-mono font-bold text-gold-600">01 &bull; VILLAGE TRUST</div>
+            <h3 class="font-display font-extrabold text-lg">PACs</h3>
+            <p class="text-xs text-sec leading-relaxed">Drive farmer onboarding credibility without building a bloated sales force.</p>
+            <div class="pt-2 border-t border-var text-[11px] font-mono font-bold text-tele-safe">LOI Target: 3 PACs in Jalandhar/Ludhiana</div>
+          </div>
+
+          <div class="exec-subtle rounded-xl p-5 space-y-2">
+            <div class="text-xs font-mono font-bold text-gold-600">02 &bull; BALER FLEET</div>
+            <h3 class="font-display font-extrabold text-lg">CHCs</h3>
+            <p class="text-xs text-sec leading-relaxed">Subsidized baler fleets guaranteed contiguous 50-acre blocks for max uptime.</p>
+            <div class="pt-2 border-t border-var text-[11px] font-mono font-bold text-tele-safe">LOI Target: 2–3 CHCs (6–10 Balers)</div>
+          </div>
+
+          <div class="exec-subtle rounded-xl p-5 space-y-2">
+            <div class="text-xs font-mono font-bold text-gold-600">03 &bull; AGGREGATION</div>
+            <h3 class="font-display font-extrabold text-lg">FPOs + Lean Ops</h3>
+            <p class="text-xs text-sec leading-relaxed">Digital farm-gate MoUs &amp; weighbridge sign-offs backed by our lean seasonal ops.</p>
+            <div class="pt-2 border-t border-var text-[11px] font-mono font-bold text-tele-ai">~1 Lead / 500 ac (10 Seasonal Leads)</div>
+          </div>
+
+          <div class="exec-subtle rounded-xl p-5 space-y-2">
+            <div class="text-xs font-mono font-bold text-gold-600">04 &bull; DEMAND &amp; CREDIT</div>
+            <h3 class="font-display font-extrabold text-lg">Buyers + NBFC + Insurer</h3>
+            <p class="text-xs text-sec leading-relaxed">Anchor industrial offtake paired with telemetry-backed working capital &amp; fire cover.</p>
+            <div class="pt-2 border-t border-var text-[11px] font-mono font-bold text-tele-safe">3 Buyers &bull; 1 NBFC (65% LTV) &bull; 1 Insurer</div>
+          </div>
+        </div>
+
+        <div class="rounded-xl bg-navy-900 text-white p-4 text-xs sm:text-sm flex flex-wrap items-center justify-between gap-3">
+          <span><strong>Ops Reconciliation:</strong> PACs drive village trust; StrawSetu's lean field team runs village camps &amp; boundary checks at <strong>1 coordinator per 500 acres</strong>.</span>
+          <span class="font-mono text-gold-400 font-bold">Zero Heavy Fleet CapEx</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 9: 2026 GOVERNMENT SUBSIDIES & LAND STRATEGY ==================== -->
+    <section id="slide-9" class="slide">
+      <div class="exec-card rounded-2xl p-6 sm:p-8 shadow-lg space-y-6">
+        <div class="border-b border-var pb-4">
+          <div class="text-xs font-mono font-bold uppercase tracking-wider text-gold-600">09 &bull; Policy Tailwinds &amp; Hub Land</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-1">2026 Government Subsidies &amp; Panchayat Land Strategy</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="rounded-xl bg-navy-900 text-white p-5 border border-gold-500/40">
+            <div class="font-mono text-xs text-gold-400 font-bold">DA&amp;FW CRM SCHEME (2026)</div>
+            <div class="font-mono text-3xl font-extrabold text-white mt-1">80% CHC</div>
+            <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+              <strong>80% capital subsidy</strong> for Custom Hiring Centres (FPOs/Co-ops/Panchayats) up to <strong>₹30L package</strong> (vs 50% for individual farmers). Cuts StrawSetu baling COGS by 48%.
+            </p>
+          </div>
+
+          <div class="rounded-xl bg-navy-900 text-white p-5 border border-tele-safe/40">
+            <div class="font-mono text-xs text-tele-safe font-bold">PADDY SUPPLY-CHAIN (NABARD SPV)</div>
+            <div class="font-mono text-3xl font-extrabold text-white mt-1">65% Grant</div>
+            <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+              <strong>65% capital subsidy up to ₹1.50 Crore</strong> on supply-chain machinery &amp; hub equipment (<em>PIB March 16, 2026</em>). Directly slashes pilot hub &amp; weighbridge CapEx.
+            </p>
+          </div>
+
+          <div class="rounded-xl bg-navy-900 text-white p-5 border border-tele-ai/40">
+            <div class="font-mono text-xs text-tele-ai font-bold">CMFSP OPERATIONS SUPPORT</div>
+            <div class="font-mono text-3xl font-extrabold text-white mt-1">Up to 50%</div>
+            <p class="text-xs text-slate-300 mt-2 leading-relaxed">
+              Supports mechanized operations (including baling) up to <strong>50%</strong> — stackable alongside CHC capital infrastructure for maximum unit-cost compression.
+            </p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="exec-subtle rounded-xl p-4 border-l-4 border-l-tele-warn text-xs leading-relaxed">
+            <div class="font-mono font-bold uppercase text-tele-warn mb-1">Transparent Disclosure: Back-Ended &amp; State Sequencing</div>
+            Credit-linked / back-ended subsidy disbursement requires short-term bridge financing (explicitly modeled in Slide 14). MP scheme eligibility is verified separately — we sequence <strong>Punjab &amp; Haryana first</strong>, UP in Year 3, and MP in Year 4.
+          </div>
+          <div class="exec-subtle rounded-xl p-4 border-l-4 border-l-tele-safe text-xs leading-relaxed">
+            <div class="font-mono font-bold uppercase text-tele-safe mb-1">Hub Land Strategy: Panchayat &amp; Mandi Yards</div>
+            Leased under <strong>3-year written use agreements</strong> with <strong>2 candidate yards per hub belt</strong>. District mandi-committee bylaws and zoning are verified prior to hub CapEx commitment.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 10: MARKET OPPORTUNITY & DENOMINATOR FUNNEL ==================== -->
+    <section id="slide-10" class="slide">
+      <div class="exec-card rounded-2xl p-6 sm:p-8 shadow-lg">
+        <div class="flex flex-wrap items-end justify-between gap-3 border-b border-var pb-4 mb-6">
+          <div>
+            <div class="text-xs font-mono font-bold uppercase tracking-wider text-gold-600">10 &bull; Reconciled Market Sizing</div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-1">Market Opportunity &amp; Clear Denominator Funnel</h2>
+          </div>
+          <span class="font-mono text-xs font-bold px-3 py-1 rounded bg-gold-500/15 text-gold-600">TAM ₹25,000+ Cr (15–18% CAGR · CEA)</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Funnel Chart -->
+          <div class="lg:col-span-7 exec-subtle rounded-xl p-4">
+            <h3 class="text-sm font-bold mb-3">4-State Biomass Pool to Pilot Funnel (Tonnes / Year)</h3>
+            <div class="relative h-64">
+              <canvas id="chart-s10-funnel"></canvas>
+            </div>
+          </div>
+
+          <!-- Reconciled KPI Stack -->
+          <div class="lg:col-span-5 space-y-3">
+            <div class="exec-subtle rounded-xl p-3.5 flex justify-between items-center">
+              <div>
+                <div class="text-[11px] font-mono uppercase text-mut">4-State Ex-Situ SAM (@ ₹2,420/t)</div>
+                <div class="text-xs text-sec">19.7 Mt (PB 10.6 + HR 2.7 + UP 3.9 + MP 2.5)</div>
+              </div>
+              <div class="font-mono text-xl font-extrabold">₹4,770 Cr</div>
+            </div>
+
+            <div class="rounded-xl bg-navy-900 text-white p-3.5 border border-gold-500/40 flex justify-between items-center">
+              <div>
+                <div class="text-[11px] font-mono uppercase text-gold-400">Y5–6 Steady State (25% SAM)</div>
+                <div class="text-xs text-slate-300">4.93 Mt/yr &bull; 1.97M acres</div>
+              </div>
+              <div class="font-mono text-xl font-extrabold text-gold-400">₹1,192 Cr</div>
+            </div>
+
+            <div class="rounded-xl bg-tele-safe/15 border border-tele-safe/40 p-3.5 flex justify-between items-center">
+              <div>
+                <div class="text-[11px] font-mono uppercase text-tele-safe font-bold">Year-1 Punjab Pilot</div>
+                <div class="text-xs text-sec">12,500 t &bull; 5,000 acres (Contracted Dispatch)</div>
+              </div>
+              <div class="font-mono text-xl font-extrabold text-tele-safe">₹3.03 Cr</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 11: YEAR-ROUND ASSET UTILIZATION ==================== -->
+    <section id="slide-11" class="slide">
+      <div class="exec-card rounded-2xl p-6 sm:p-8 shadow-lg space-y-6">
+        <div class="border-b border-var pb-4">
+          <div class="text-xs font-mono font-bold uppercase tracking-wider text-gold-600">11 &bull; Solving the 30-Day Seasonal Asset Trap</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-1">Year-Round Dual-Cycle Utilization (Paddy &rarr; Turi &rarr; Off-Season)</h2>
+        </div>
+
+        <!-- 12-Month Dual-Cycle Timeline Bar -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3">
+          <div class="rounded-xl bg-navy-900 text-white p-4 border-t-4 border-t-gold-500">
+            <div class="font-mono text-xs font-bold text-gold-400">OCT – NOV (2 MO)</div>
+            <div class="font-display font-bold text-base mt-1">Paddy Stubble Baling</div>
+            <p class="text-xs text-slate-300 mt-1">₹0 farmer clearance; 50-acre CHC blocks; IoT hub intake &amp; NBFC credit drawdown.</p>
+          </div>
+          <div class="rounded-xl bg-navy-900 text-white p-4 border-t-4 border-t-tele-safe">
+            <div class="font-mono text-xs font-bold text-tele-safe">DEC – MAR (4 MO)</div>
+            <div class="font-display font-bold text-base mt-1">Staggered B2B Dispatch</div>
+            <p class="text-xs text-slate-300 mt-1">Graded dry bales dispatched to boilers, pellet plants &amp; brick kilns + ₹150/t/mo storage.</p>
+          </div>
+          <div class="rounded-xl bg-navy-900 text-white p-4 border-t-4 border-t-tele-warn">
+            <div class="font-mono text-xs font-bold text-tele-warn">APR – MAY (2 MO)</div>
+            <div class="font-display font-bold text-base mt-1">Wheat Turi Paid Service</div>
+            <p class="text-xs text-slate-300 mt-1">Second harvest cycle keeps CHC balers busy via paid service fee (not ₹0 clearance).</p>
+          </div>
+          <div class="rounded-xl bg-navy-900 text-white p-4 border-t-4 border-t-tele-ai">
+            <div class="font-mono text-xs font-bold text-tele-ai">JUN – SEP (4 MO)</div>
+            <div class="font-display font-bold text-base mt-1">Off-Season IoT Leasing</div>
+            <p class="text-xs text-slate-300 mt-1">IoT kits leased to grain, fodder &amp; produce yards (₹3,500/kit/mo) + 2 produce-yard pilots.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          <div class="exec-subtle rounded-xl p-5">
+            <div class="text-xs font-mono font-bold uppercase text-gold-600 mb-1">Why Paddy is ₹0 while Wheat Turi is Paid</div>
+            <p class="text-xs sm:text-sm text-sec leading-relaxed">
+              Wheat straw (<em>turi</em>) already commands strong fodder value, so a ₹0 proposition would underprice it. Paddy stubble has <strong>no alternative value</strong> (it gets burned), so ₹0 clearance is a direct ₹1,500–3,000/ac farmer gain.
+            </p>
+          </div>
+          <div class="exec-subtle rounded-xl p-5">
+            <div class="text-xs font-mono font-bold uppercase text-tele-safe mb-1">High-Margin Off-Season IoT Unit Economics</div>
+            <p class="text-xs sm:text-sm text-sec leading-relaxed">
+              1 IoT kit covers <strong>275 t avg</strong> &times; ₹150/t/mo storage = <strong class="font-mono text-tele-safe">₹41,250/mo</strong> hub revenue vs <strong class="font-mono">₹3,500/mo</strong> kit rental (<strong>8.5%</strong> of revenue). Produce-storage pilot across 2 local yards benchmarked to regional cold-storage rates.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 12: BUSINESS & REVENUE MODEL (Y3+ STEADY-STATE) ==================== -->
+    <section id="slide-12" class="slide">
+      <div class="exec-card rounded-2xl p-6 sm:p-8 shadow-lg">
+        <div class="flex flex-wrap items-end justify-between gap-3 border-b border-var pb-4 mb-6">
+          <div>
+            <div class="text-xs font-mono font-bold uppercase tracking-wider text-gold-600">12 &bull; Business &amp; Revenue Architecture</div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-1">Y3+ Steady-State 84 / 16 Revenue Mix</h2>
+          </div>
+          <span class="font-mono text-xs font-bold px-3 py-1 rounded bg-tele-safe/15 text-tele-safe">Carbon = Off-P&amp;L Upside Bonus</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <!-- Doughnut Chart -->
+          <div class="lg:col-span-5 exec-subtle rounded-xl p-4">
+            <h3 class="text-sm font-bold mb-2 text-center">Steady-State (Y3+) Revenue Split</h3>
+            <div class="relative h-56">
+              <canvas id="chart-s12-mix"></canvas>
+            </div>
+          </div>
+
+          <!-- Storage Schedule + Commercial Terms -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="overflow-x-auto rounded-xl border border-var">
+              <table class="w-full text-xs sm:text-sm text-left">
+                <thead class="bg-navy-900 text-white text-[11px] uppercase font-mono">
+                  <tr>
+                    <th class="px-3.5 py-2.5">Buyer Storage Horizon</th>
+                    <th class="px-3.5 py-2.5 text-right">Fee / Tonne</th>
+                    <th class="px-3.5 py-2.5">Commercial Use Case</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y border-var">
+                  <tr class="exec-subtle">
+                    <td class="px-3.5 py-2.5 font-bold">1–3 Months (Base 84/16)</td>
+                    <td class="px-3.5 py-2.5 text-right font-mono font-bold text-gold-600">₹450/t</td>
+                    <td class="px-3.5 py-2.5 text-sec">₹2,420 / ₹2,870 = 84.3% B2B anchor</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3.5 py-2.5 font-bold">6 Months</td>
+                    <td class="px-3.5 py-2.5 text-right font-mono font-bold">₹900/t</td>
+                    <td class="px-3.5 py-2.5 text-sec">Mid-season staggered industrial buffer</td>
+                  </tr>
+                  <tr>
+                    <td class="px-3.5 py-2.5 font-bold">12 Months</td>
+                    <td class="px-3.5 py-2.5 text-right font-mono font-bold text-tele-safe">₹1,800/t</td>
+                    <td class="px-3.5 py-2.5 text-sec">Full year-round guaranteed feedstock lock</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+              <div class="exec-subtle rounded-xl p-3.5">
+                <div class="font-mono font-bold text-gold-600 uppercase text-[10px] mb-1">Commercial Terms (FOB Hub)</div>
+                <p class="text-sec"><strong>FOB Hub</strong>, GST applicable; factory-gate freight at buyer's cost (industry standard) with <strong>25% upfront deposit</strong>.</p>
+              </div>
+              <div class="exec-subtle rounded-xl p-3.5">
+                <div class="font-mono font-bold text-tele-ai uppercase text-[10px] mb-1">Carbon Discipline (Off-P&amp;L)</div>
+                <p class="text-sec">Indicative <strong>₹300–600/t</strong> straw (0.8–1.0 tCO₂e @ $5–10); farmers earn <strong>₹90–180/t</strong> (30% Prem Dry). Zero carbon needed to break even.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 13: INTERACTIVE UNIT ECONOMICS & CHC SUBSIDY COGS SIMULATOR ==================== -->
+    <section id="slide-13" class="slide">
+      <div class="exec-card rounded-2xl p-5 sm:p-7 shadow-lg space-y-4">
+        <!-- Header & Revenue Toggle -->
+        <div class="flex flex-wrap items-end justify-between gap-3 border-b border-var pb-3">
+          <div>
+            <div class="text-xs font-mono font-bold uppercase tracking-wider text-gold-600">13 &bull; Unit Economics &amp; Cost Breakdown (Active Sensors)</div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-0.5">Per-Tonne Revenue, Expenses, Gross &amp; Net Profit</h2>
+          </div>
+          <!-- Control 3: Revenue Toggle -->
+          <div class="inline-flex rounded-xl exec-subtle p-1 text-xs font-semibold">
+            <button id="rev-btn-b2b" class="px-3 py-1.5 rounded-lg bg-navy-900 text-white font-bold shadow transition">B2B Only (₹2,420/t)</button>
+            <button id="rev-btn-stor" class="px-3 py-1.5 rounded-lg text-sec hover:text-gold-600 transition">+50% Hub Storage (₹2,645/t)</button>
+          </div>
+        </div>
+
+        <!-- Simple Interactive Controls Row: 4 Subsidy Tier Pills + Active IoT Spoilage Slider -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-center">
+          <!-- Control 1: 4 Subsidy Tier Pills -->
+          <div class="lg:col-span-8 grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button data-sub="baseline" class="sub-tab px-3 py-2 rounded-xl text-left text-xs font-semibold exec-subtle hover:border-gold-500/60 transition">
+              <div class="font-mono text-[10px] text-mut">TIER 1</div>
+              <div class="font-bold truncate">Baseline (No Sub.)</div>
+            </button>
+            <button data-sub="partner" class="sub-tab px-3 py-2 rounded-xl text-left text-xs font-semibold exec-subtle hover:border-gold-500/60 transition">
+              <div class="font-mono text-[10px] text-mut">TIER 2</div>
+              <div class="font-bold truncate">Partner CHC (-30%)</div>
+            </button>
+            <button data-sub="crm80" class="sub-tab px-3 py-2 rounded-xl text-left text-xs font-bold bg-navy-900 text-white border-2 border-gold-500 shadow transition">
+              <div class="font-mono text-[10px] text-gold-400">TIER 3 &bull; BASE</div>
+              <div class="truncate">80% CRM CHC</div>
+            </button>
+            <button data-sub="stacked" class="sub-tab px-3 py-2 rounded-xl text-left text-xs font-semibold exec-subtle hover:border-gold-500/60 transition">
+              <div class="font-mono text-[10px] text-tele-safe">TIER 4</div>
+              <div class="font-bold truncate">CRM + NABARD</div>
+            </button>
+          </div>
+
+          <!-- Control 2: Active IoT Spoilage Sensor Slider -->
+          <div class="lg:col-span-4 exec-subtle rounded-xl px-3.5 py-2">
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-semibold flex items-center gap-1.5">
+                <span id="spoil-dot" class="w-2 h-2 rounded-full bg-tele-safe animate-pulse"></span>
+                <span>IoT Spoilage Sensor</span>
+              </span>
+              <span id="spoil-badge" class="font-mono text-[10px] font-bold px-2 py-0.5 rounded bg-tele-safe/15 text-tele-safe">4% OPTIMAL</span>
+            </div>
+            <input id="s13-spoil-slider" type="range" min="4" max="15" step="1" value="4" class="w-full h-1.5" />
+            <div class="flex justify-between text-[10px] font-mono text-mut mt-0.5">
+              <span>4% IoT Protected</span>
+              <span>15% Unmonitored</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Sleek Active Sensor KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <!-- Sensor 1: Total Expenses -->
+          <div class="exec-subtle rounded-xl p-3 border-l-4 border-l-rose-500">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-mono font-bold uppercase text-mut">Total Expenses Sensor</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></span>
+            </div>
+            <div id="s13-tot-exp" class="font-mono text-xl sm:text-2xl font-extrabold mt-0.5">₹2,296/t</div>
+            <div id="s13-wc-sub" class="text-[11px] text-sec font-mono">COGS ₹2,008 + OpEx ₹288 &bull; WC ₹251.0 L</div>
+          </div>
+
+          <!-- Sensor 2: Gross Profit -->
+          <div id="card-gp-sensor" class="rounded-xl bg-emerald-500/10 border border-emerald-500/40 border-l-4 border-l-emerald-500 p-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-mono font-bold uppercase text-emerald-600 dark:text-emerald-400">Gross Profit Sensor</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            </div>
+            <div id="s13-gp" class="font-mono text-xl sm:text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-0.5">₹412/t (17.0%)</div>
+            <div id="s13-y1gp" class="text-[11px] text-sec font-mono font-semibold">Y1 Pilot GP: ₹51.5 L</div>
+          </div>
+
+          <!-- Sensor 3: Net Profit (EBITDA) -->
+          <div id="card-np-sensor" class="rounded-xl bg-teal-500/10 border border-teal-500/40 border-l-4 border-l-teal-600 p-3">
+            <div class="flex items-center justify-between">
+              <span id="s13-np-title" class="text-[10px] font-mono font-bold uppercase text-teal-600 dark:text-teal-400">Net Profit (EBITDA)</span>
+              <span id="s13-np-dot" class="w-2.5 h-2.5 rounded-full bg-teal-500 animate-pulse"></span>
+            </div>
+            <div id="s13-np" class="font-mono text-xl sm:text-2xl font-extrabold text-teal-600 dark:text-teal-400 mt-0.5">+₹124/t (+5.1%)</div>
+            <div id="s13-y1np" class="text-[11px] text-sec font-mono font-semibold">Y1 Pilot EBITDA: +₹15.5 L</div>
+          </div>
+
+          <!-- Sensor 4: IoT Shield Sensor -->
+          <div id="card-iot-sensor" class="rounded-xl bg-navy-900 text-white border border-tele-safe/50 border-l-4 border-l-tele-safe p-3">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-mono font-bold uppercase text-tele-ai">IoT Shield Sensor</span>
+              <span id="s13-iot-dot" class="w-2.5 h-2.5 rounded-full bg-tele-safe animate-pulse"></span>
+            </div>
+            <div id="s13-iot-status" class="font-mono text-lg sm:text-xl font-extrabold text-tele-safe mt-0.5">4% (OPTIMAL)</div>
+            <div id="s13-iot-saved" class="text-[11px] text-slate-300 font-mono">Saved ₹266/t vs 15% stack</div>
+          </div>
+        </div>
+
+        <!-- Scannable Color-Coded Legend Bar -->
+        <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-[11px] font-semibold pt-1">
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#d97706]"></span>Revenue</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#e11d48]"></span>Direct Expenses (COGS)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#6366f1]"></span>Lean OpEx (₹288/t)</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#10b981]"></span>Gross Profit</span>
+          <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#0d9488]"></span>Net Profit (EBITDA) / <span class="w-2.5 h-2.5 rounded-sm bg-[#dc2626] inline-block"></span> Loss</span>
+        </div>
+
+        <!-- Full-Width Spacious 11-Bar Vertical Chart -->
+        <div class="exec-subtle rounded-xl p-3 sm:p-4">
+          <div class="relative h-72 sm:h-80 w-full">
+            <canvas id="chart-s13-cogs"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 14: PILOT P&L, WORKING CAPITAL & FUNDING ASK ==================== -->
+    <section id="slide-14" class="slide">
+      <div class="exec-card rounded-2xl p-6 sm:p-8 shadow-lg">
+        <div class="flex flex-wrap items-end justify-between gap-3 border-b border-var pb-4 mb-5">
+          <div>
+            <div class="text-xs font-mono font-bold uppercase tracking-wider text-gold-600">14 &bull; Audit-Corrected Financials &amp; Ask</div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-1">Year-1 Pilot P&amp;L, Working Capital &amp; Seed Ask</h2>
+          </div>
+          <span class="font-mono text-xs font-bold px-3 py-1 rounded bg-tele-safe/15 text-tele-safe">CHC Subsidy Flips Pilot EBITDA Positive</span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Left: Year-1 Pilot P&L -->
+          <div class="lg:col-span-6 overflow-x-auto rounded-xl border border-var">
+            <table class="w-full text-xs sm:text-sm text-left">
+              <thead class="bg-navy-900 text-white text-[11px] uppercase font-mono">
+                <tr>
+                  <th class="px-3.5 py-2.5">Y1 Pilot P&amp;L (12,500 t &bull; 80% CHC)</th>
+                  <th class="px-3.5 py-2.5 text-right">B2B Only</th>
+                  <th class="px-3.5 py-2.5 text-right text-gold-400">w/ 50% Storage</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y border-var font-mono">
+                <tr>
+                  <td class="px-3.5 py-2 font-sans font-semibold">Contracted B2B Dispatch (@ ₹2,420/t)</td>
+                  <td class="px-3.5 py-2 text-right">₹302.5 L</td>
+                  <td class="px-3.5 py-2 text-right">₹302.5 L</td>
+                </tr>
+                <tr>
+                  <td class="px-3.5 py-2 font-sans text-sec">Pilot Storage Add-on (50% vol &times; 3 mo)</td>
+                  <td class="px-3.5 py-2 text-right text-mut">—</td>
+                  <td class="px-3.5 py-2 text-right text-tele-safe">+₹28.1 L</td>
+                </tr>
+                <tr class="exec-subtle font-bold">
+                  <td class="px-3.5 py-2 font-sans">Total Pilot Revenue</td>
+                  <td class="px-3.5 py-2 text-right">₹302.5 L</td>
+                  <td class="px-3.5 py-2 text-right">₹330.6 L</td>
+                </tr>
+                <tr>
+                  <td class="px-3.5 py-2 font-sans text-sec">Direct COGS (@ ₹2,008/t w/ CHC)</td>
+                  <td class="px-3.5 py-2 text-right text-tele-crit">-₹251.0 L</td>
+                  <td class="px-3.5 py-2 text-right text-tele-crit">-₹251.0 L</td>
+                </tr>
+                <tr class="font-bold">
+                  <td class="px-3.5 py-2 font-sans">Gross Profit (vs ₹27.5 L unsubsidized)</td>
+                  <td class="px-3.5 py-2 text-right text-tele-safe">₹51.5 L (17.0%)</td>
+                  <td class="px-3.5 py-2 text-right text-tele-safe">₹79.6 L (24.1%)</td>
+                </tr>
+                <tr>
+                  <td class="px-3.5 py-2 font-sans text-sec">Lean OpEx (10 field + 3 core + tech)</td>
+                  <td class="px-3.5 py-2 text-right">-₹36.0 L</td>
+                  <td class="px-3.5 py-2 text-right">-₹36.0 L</td>
+                </tr>
+                <tr class="bg-navy-900 text-white font-extrabold">
+                  <td class="px-3.5 py-2.5 font-sans">Pilot EBITDA (vs -₹8.5 L unsub.)</td>
+                  <td class="px-3.5 py-2.5 text-right text-tele-safe">+₹15.5 L (5.1%)</td>
+                  <td class="px-3.5 py-2.5 text-right text-gold-400">+₹43.6 L (13.2%)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Right: Capital Stack & Funding Ask -->
+          <div class="lg:col-span-6 space-y-4">
+            <div class="exec-subtle rounded-xl p-4">
+              <h3 class="text-xs font-mono font-bold uppercase text-mut mb-2">Total Pilot Capital Stack (₹491.0 L = ₹4.91 Cr)</h3>
+              <div class="relative h-36">
+                <canvas id="chart-s14-stack"></canvas>
+              </div>
+            </div>
+
+            <div class="rounded-xl bg-navy-900 text-white p-4 border border-gold-500/40 space-y-2 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-mono font-bold uppercase text-gold-400">Net Equity Seed Ask</span>
+                <span class="font-mono text-xl font-extrabold text-gold-400">₹2.34 Cr (₹233.6 L)</span>
+              </div>
+              <p class="text-slate-300 leading-relaxed">
+                Covers <strong>₹145.75 L Net CapEx</strong> (2 Hubs ₹135L + 50 Kits ₹45L + 2 WB ₹10L + AI Platform ₹50L less 65% NABARD SPV grant ₹94.25L) + <strong>₹87.85 L WC Equity Margin</strong> (35%), paired with <strong>₹1.63 Cr NBFC Telemetry Line (65%)</strong> &amp; ₹0.94 Cr AIF/NABARD bridge.
+              </p>
+              <div class="text-[11px] text-tele-ai font-mono">Lean Option: Leasing IoT kits (₹21L/yr) trims Seed Ask to ₹1.5–₹2.0 Cr + Ideastorm Seed.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 15: 4-STATE GTM & 5-YEAR FINANCIAL RAMP ==================== -->
+    <section id="slide-15" class="slide">
+      <div class="exec-card rounded-2xl p-6 sm:p-8 shadow-lg space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-var pb-4">
+          <div>
+            <div class="text-xs font-mono font-bold uppercase tracking-wider text-gold-600">15 &bull; Multi-State Expansion</div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-1">4-State Go-To-Market &amp; 5-Year Financial Ramp</h2>
+          </div>
+          <!-- Toggle Revenue vs Volume -->
+          <div class="inline-flex rounded-lg exec-subtle p-1">
+            <button id="ramp-btn-rev" class="px-3 py-1 rounded-md text-xs font-bold bg-navy-900 text-white">Revenue (₹ Cr)</button>
+            <button id="ramp-btn-vol" class="px-3 py-1 rounded-md text-xs font-semibold text-sec">Volume (kt / Mt)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-7 exec-subtle rounded-xl p-4">
+            <div class="relative h-64">
+              <canvas id="chart-s15-ramp"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-2.5 text-xs">
+            <div class="exec-subtle rounded-lg p-3 flex justify-between">
+              <div><strong>Y1 Pilot (PB):</strong> 2 hubs &bull; 50 kits</div>
+              <div class="font-mono font-bold text-gold-600">12.5 kt &bull; ₹3.03 Cr</div>
+            </div>
+            <div class="exec-subtle rounded-lg p-3 flex justify-between">
+              <div><strong>Y2 (+HR):</strong> 6 hubs &bull; 200 kits</div>
+              <div class="font-mono font-bold">60 kt &bull; ₹16.54 Cr</div>
+            </div>
+            <div class="exec-subtle rounded-lg p-3 flex justify-between">
+              <div><strong>Y3 (+UP Sitapur/Gorakhpur):</strong> 15 hubs</div>
+              <div class="font-mono font-bold">150 kt &bull; ₹43.05 Cr</div>
+            </div>
+            <div class="exec-subtle rounded-lg p-3 flex justify-between">
+              <div><strong>Y4 (+MP Narmadapuram):</strong> 40 hubs</div>
+              <div class="font-mono font-bold">400 kt &bull; ₹114.8 Cr</div>
+            </div>
+            <div class="rounded-lg bg-navy-900 text-white p-3 border border-gold-500/40 flex justify-between">
+              <div><strong class="text-gold-400">Y5–6 (25% SAM):</strong> 250 hubs</div>
+              <div class="font-mono font-bold text-gold-400">4.93 Mt &bull; ₹1,192 Cr B2B</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quarterly Y1 Execution Strip -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
+          <div class="exec-subtle rounded-xl p-3 text-xs"><strong class="font-mono text-gold-600">Q1:</strong> Buyer LOIs + Booking Portal</div>
+          <div class="exec-subtle rounded-xl p-3 text-xs"><strong class="font-mono text-gold-600">Q2:</strong> Wheat <em>Turi</em> IoT Hub Pilot</div>
+          <div class="exec-subtle rounded-xl p-3 text-xs"><strong class="font-mono text-gold-600">Q3:</strong> 5,000 Acres Pre-Booked</div>
+          <div class="rounded-xl bg-navy-900 text-white p-3 text-xs"><strong class="font-mono text-tele-safe">Q4 Exit:</strong> 12,500 t &amp; ₹3.03 Cr Contracted Dispatch</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 16: COMPETITIVE ADVANTAGE MATRIX ==================== -->
+    <section id="slide-16" class="slide">
+      <div class="exec-card rounded-2xl p-6 sm:p-8 shadow-lg">
+        <div class="border-b border-var pb-4 mb-6">
+          <div class="text-xs font-mono font-bold uppercase tracking-wider text-gold-600">16 &bull; Defensible Moat</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-1">Competitive Advantage Matrix (Named Benchmarks)</h2>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-var">
+          <table class="w-full text-xs sm:text-sm text-left">
+            <thead class="bg-navy-900 text-white text-[11px] uppercase font-mono">
+              <tr>
+                <th class="px-3.5 py-3">Criterion</th>
+                <th class="px-3.5 py-3">Informal Aggregators</th>
+                <th class="px-3.5 py-3">Rental Apps (Trringo / JFarm / EM3)</th>
+                <th class="px-3.5 py-3">Marketplaces (BiofuelCircle / PRESPL)</th>
+                <th class="px-3.5 py-3 bg-gold-500 text-navy-950 font-extrabold">StrawSetu (AI + IoT)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y border-var">
+              <tr>
+                <td class="px-3.5 py-3 font-bold">Farmer Cost</td>
+                <td class="px-3.5 py-3 text-tele-crit">₹1,500–3,000/ac</td>
+                <td class="px-3.5 py-3 text-tele-crit">₹1,500–3,000/ac</td>
+                <td class="px-3.5 py-3 text-sec">Varies / Buy</td>
+                <td class="px-3.5 py-3 font-bold text-tele-safe bg-gold-500/10">₹0 + ₹90–180/t Carbon Bonus</td>
+              </tr>
+              <tr>
+                <td class="px-3.5 py-3 font-bold">Small-Farm (&lt;5 ac)</td>
+                <td class="px-3.5 py-3 text-sec">Fragmented</td>
+                <td class="px-3.5 py-3 text-sec">No clustering</td>
+                <td class="px-3.5 py-3 text-sec">Hub-led</td>
+                <td class="px-3.5 py-3 font-bold bg-gold-500/10">AI 50-Acre Contiguous Blocks</td>
+              </tr>
+              <tr>
+                <td class="px-3.5 py-3 font-bold">Storage Loss</td>
+                <td class="px-3.5 py-3 text-tele-crit">15–25% rot/fire</td>
+                <td class="px-3.5 py-3 text-mut">N/A</td>
+                <td class="px-3.5 py-3 text-sec">Standard Hubs</td>
+                <td class="px-3.5 py-3 font-bold text-tele-safe bg-gold-500/10">Target &lt;4% &bull; 45/60/90°C AI-IoT</td>
+              </tr>
+              <tr>
+                <td class="px-3.5 py-3 font-bold">WC for 5,000+ ac</td>
+                <td class="px-3.5 py-3 text-sec">Informal cash</td>
+                <td class="px-3.5 py-3 text-mut">None</td>
+                <td class="px-3.5 py-3 text-sec">Corp Balance Sheet</td>
+                <td class="px-3.5 py-3 font-bold text-tele-ai bg-gold-500/10">65% LTV NBFC Telemetry Line</td>
+              </tr>
+              <tr>
+                <td class="px-3.5 py-3 font-bold">Factory Bale QC</td>
+                <td class="px-3.5 py-3 text-tele-crit">&gt;20% rejection</td>
+                <td class="px-3.5 py-3 text-mut">N/A</td>
+                <td class="px-3.5 py-3 text-sec">Standard QC</td>
+                <td class="px-3.5 py-3 font-bold bg-gold-500/10">3-Grade Digital Moisture Cert</td>
+              </tr>
+              <tr>
+                <td class="px-3.5 py-3 font-bold">Off-Season Yield</td>
+                <td class="px-3.5 py-3 text-mut">Idle</td>
+                <td class="px-3.5 py-3 text-sec">Seasonal</td>
+                <td class="px-3.5 py-3 text-sec">Biomass only</td>
+                <td class="px-3.5 py-3 font-bold bg-gold-500/10">Paddy &rarr; Turi &rarr; Grain/Produce IoT</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 17: 6-SHIELD RISK MATRIX, TRACTION & TEAM ==================== -->
+    <section id="slide-17" class="slide">
+      <div class="exec-card rounded-2xl p-6 sm:p-8 shadow-lg space-y-5">
+        <div class="border-b border-var pb-3">
+          <div class="text-xs font-mono font-bold uppercase tracking-wider text-gold-600">17 &bull; Risk Governance, Traction &amp; Team</div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-1">6-Shield Risk Matrix &amp; Execution Readiness</h2>
+        </div>
+
+        <!-- 6-Shield Risk Table -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+          <div class="exec-subtle rounded-xl p-3.5">
+            <div class="flex justify-between items-center mb-1">
+              <strong class="text-tele-warn">1. Unseasonal Oct Rain</strong>
+              <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-tele-ai/15 text-tele-ai">In Build</span>
+            </div>
+            <p class="text-sec">Pre-baling moisture checks + breathable covers + IoT spike alerts.</p>
+          </div>
+          <div class="exec-subtle rounded-xl p-3.5">
+            <div class="flex justify-between items-center mb-1">
+              <strong class="text-tele-warn">2. CHC Baler Breakdown</strong>
+              <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-gold-500/15 text-gold-600">Pilot SOP</span>
+            </div>
+            <p class="text-sec">2-CHC redundancy per hub belt; T-7 day audit; standby CHC LOI.</p>
+          </div>
+          <div class="exec-subtle rounded-xl p-3.5">
+            <div class="flex justify-between items-center mb-1">
+              <strong class="text-tele-crit">3. Spontaneous Stack Fires</strong>
+              <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-tele-safe/15 text-tele-safe">Ready</span>
+            </div>
+            <p class="text-sec">45°C alert / 60°C vent / 90°C extinguish + 100% telemetry insurance.</p>
+          </div>
+          <div class="exec-subtle rounded-xl p-3.5">
+            <div class="flex justify-between items-center mb-1">
+              <strong class="text-tele-warn">4. Yard Access Revoked</strong>
+              <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-gold-500/15 text-gold-600">Pilot SOP</span>
+            </div>
+            <p class="text-sec">3-year written use agreements + 2 candidate yards per hub (PB/HR first).</p>
+          </div>
+          <div class="exec-subtle rounded-xl p-3.5">
+            <div class="flex justify-between items-center mb-1">
+              <strong class="text-tele-warn">5. Farmer Quality Dispute</strong>
+              <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-tele-ai/15 text-tele-ai">In Build</span>
+            </div>
+            <p class="text-sec">Digital FPO farm-gate MoU + weighbridge + moisture cert at baling.</p>
+          </div>
+          <div class="exec-subtle rounded-xl p-3.5">
+            <div class="flex justify-between items-center mb-1">
+              <strong class="text-tele-crit">6. Thin Margin / Delay</strong>
+              <span class="font-mono text-[10px] px-1.5 py-0.5 rounded bg-tele-safe/15 text-tele-safe">Audited</span>
+            </div>
+            <p class="text-sec">80% CHC lifts GM 9.1%&rarr;17.0% + 25% buyer deposit + 9-mo NBFC line.</p>
+          </div>
+        </div>
+
+        <!-- Bottom: Traction + Team Strip -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div class="lg:col-span-5 rounded-xl bg-navy-900 text-white p-4 border border-tele-safe/40 text-xs space-y-1.5">
+            <div class="font-mono font-bold uppercase text-tele-safe">Traction &amp; Readiness Status</div>
+            <div>&check; Interactive AI/IoT Digital Twin &amp; Financial Model Live</div>
+            <div>&check; 2-Hub &amp; 50-Kit Hardware BOM + CHC Architecture Spec'd</div>
+            <div>&rarr; Active LOI Pipeline: 3 PACs, 2 CHCs, 3 Anchor Buyers, 1 NBFC</div>
+          </div>
+          <div class="lg:col-span-7 exec-subtle rounded-xl p-4 text-xs space-y-1.5">
+            <div class="font-mono font-bold uppercase text-gold-600">Founding Team &amp; Advisory Bench (IIT Roorkee)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+              <div class="p-2 rounded bg-navy-900/5 border border-var"><strong>Core Founders:</strong> Strategy, Supply-Chain &amp; AI/IoT Systems (IITR)</div>
+              <div class="p-2 rounded bg-navy-900/5 border border-var"><strong>Advisors:</strong> Agri-Economics, Biomass Energy &amp; Embedded IoT Mentors</div>
+              <div class="p-2 rounded bg-navy-900/5 border border-var"><strong>Key Hires Identified:</strong> Punjab Field-Ops Lead &amp; Agri-Finance Lead</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SLIDE 18: CLIMATE IMPACT, NORTH-STAR KPIS & RECONCILED CLOSE ==================== -->
+    <section id="slide-18" class="slide">
+      <div class="rounded-2xl overflow-hidden shadow-2xl border border-gold-500/40 bg-gradient-to-br from-navy-950 via-navy-900 to-navy-800 text-white p-6 sm:p-8 space-y-6">
+        <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-700 pb-4">
+          <div>
+            <div class="text-xs font-mono font-bold uppercase tracking-wider text-gold-400">18 &bull; Climate Impact &amp; Reconciled Close</div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold mt-1">Two-Horizon Scale &amp; North-Star Execution KPIs</h2>
+          </div>
+          <span class="font-mono text-xs px-3 py-1 rounded bg-tele-safe/20 text-tele-safe border border-tele-safe/40 font-bold">100% Reconciled Model</span>
+        </div>
+
+        <!-- Reconciled Two-Row Horizon Close -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl bg-navy-800/90 border border-tele-safe/40 p-5">
+            <div class="font-mono text-xs font-bold uppercase text-tele-safe">Year-1 Punjab Pilot</div>
+            <div class="font-mono text-2xl font-extrabold mt-1">5,000 ac &bull; 12,500 t &bull; ₹3.03 Cr</div>
+            <p class="text-xs text-slate-300 mt-1.5">2 IoT hubs &bull; 50 sensor kits &bull; <strong>+₹15.5 L to +₹43.6 L EBITDA</strong> (with 80% CRM CHC subsidy).</p>
+          </div>
+          <div class="rounded-xl bg-navy-800/90 border border-gold-500/50 p-5">
+            <div class="font-mono text-xs font-bold uppercase text-gold-400">Year 5–6 Steady State (4 States &bull; 25% SAM)</div>
+            <div class="font-mono text-2xl font-extrabold text-gold-400 mt-1">1.97M ac &bull; 4.93 Mt &bull; ₹1,192 Cr B2B</div>
+            <p class="text-xs text-slate-300 mt-1.5">₹1,413 Cr incl. storage &bull; <strong>4–5 Mt CO₂e avoided/season</strong> &bull; Measurable PM2.5 reduction across PB, HR &amp; Delhi-NCR (CPCB).</p>
+          </div>
+        </div>
+
+        <!-- 6 North-Star KPIs -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-center">
+          <div class="bg-navy-950/70 rounded-lg p-3 border border-slate-700">
+            <div class="font-mono text-sm font-extrabold text-gold-400">5,000 ac</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Acres Cleared</div>
+          </div>
+          <div class="bg-navy-950/70 rounded-lg p-3 border border-slate-700">
+            <div class="font-mono text-sm font-extrabold text-white">12,500 t</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Tonnes Stored</div>
+          </div>
+          <div class="bg-navy-950/70 rounded-lg p-3 border border-slate-700">
+            <div class="font-mono text-sm font-extrabold text-tele-safe">&lt;4%</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Spoilage vs 25%</div>
+          </div>
+          <div class="bg-navy-950/70 rounded-lg p-3 border border-slate-700">
+            <div class="font-mono text-sm font-extrabold text-tele-ai">&gt;85%</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Hub Utilization</div>
+          </div>
+          <div class="bg-navy-950/70 rounded-lg p-3 border border-slate-700">
+            <div class="font-mono text-sm font-extrabold text-gold-400">₹225–450</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">Farmer Bonus/ac</div>
+          </div>
+          <div class="bg-navy-950/70 rounded-lg p-3 border border-slate-700">
+            <div class="font-mono text-sm font-extrabold text-tele-safe">&gt;95%</div>
+            <div class="text-[10px] text-slate-400 mt-0.5">LOI Dispatch Fill</div>
+          </div>
+        </div>
+
+        <!-- Grand Closing Banner -->
+        <div class="pt-3 border-t border-slate-700 flex flex-wrap items-center justify-between gap-4">
+          <div class="font-display text-xl sm:text-2xl font-extrabold text-gold-400">
+            “StrawSetu — Turning Smoke into Bankable Energy.”
+          </div>
+          <div class="flex items-center gap-2 no-print">
+            <button id="btn-launch-twin" class="px-4 py-2 rounded-xl bg-tele-ai text-navy-950 font-bold text-xs shadow hover:brightness-110 transition">
+              Launch Live IoT Twin (Slide 6)
+            </button>
+            <button id="btn-close-pdf" class="px-4 py-2 rounded-xl bg-gold-500 text-navy-950 font-bold text-xs shadow hover:bg-gold-400 transition">
+              Export Executive PDF
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== BOTTOM FLOATING DOCK ==================== -->
+  <div class="no-print fixed bottom-4 left-1/2 -translate-x-1/2 z-40 bg-navy-900/95 backdrop-blur-md text-white px-4 py-2 rounded-2xl shadow-2xl border border-gold-500/30 flex items-center gap-3 max-w-[95vw]">
+    <button id="dock-prev" class="px-3 py-1.5 rounded-lg bg-navy-800 hover:bg-navy-700 text-xs font-bold transition">&larr; Prev</button>
+    <div id="dock-dots" class="hidden sm:flex items-center gap-1.5"></div>
+    <button id="dock-next" class="px-3 py-1.5 rounded-lg bg-gold-500 hover:bg-gold-400 text-navy-950 text-xs font-bold transition">Next &rarr;</button>
+  </div>
+
+  <!-- ==================== SLIDE GRID OVERVIEW MODAL (G) ==================== -->
+  <div id="grid-modal" class="no-print hidden fixed inset-0 z-50 bg-navy-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-navy-900 text-white rounded-2xl border border-gold-500/40 max-w-5xl w-full max-h-[85vh] overflow-y-auto p-6 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
+        <h3 class="font-display font-extrabold text-lg text-gold-400">18-Slide Master Deck Overview (Press Esc to Close)</h3>
+        <button id="close-grid" class="px-3 py-1 rounded-lg bg-navy-800 hover:bg-navy-700 text-xs font-bold">Close &times;</button>
+      </div>
+      <div id="grid-items" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- ==================== PRESENTER Q&A NOTES DRAWER (N) ==================== -->
+  <aside id="notes-drawer" class="no-print hidden fixed top-0 right-0 z-50 h-full w-full max-w-md bg-navy-900 text-white border-l border-gold-500/40 shadow-2xl p-6 flex flex-col">
+    <div class="flex items-center justify-between border-b border-slate-700 pb-3 mb-4">
+      <div>
+        <div class="text-[10px] font-mono uppercase text-tele-ai font-bold">Presenter Q&amp;A Notes</div>
+        <h3 id="notes-slide-heading" class="font-display font-bold text-base text-gold-400">Slide 01</h3>
+      </div>
+      <button id="close-notes" class="px-3 py-1 rounded-lg bg-navy-800 hover:bg-navy-700 text-xs font-bold">Close &times;</button>
+    </div>
+    <div id="notes-body" class="text-sm text-slate-200 leading-relaxed space-y-3 overflow-y-auto flex-1"></div>
+    <div class="pt-3 border-t border-slate-700 text-[11px] font-mono text-slate-400">
+      Shortcuts: &larr;/&rarr; Navigate &bull; G Grid &bull; N Notes &bull; Esc Close
+    </div>
   </aside>
 
-  <main class="main" id="main">
-    <section aria-labelledby="answerTitle">
-      <h2 id="answerTitle" class="visually-hidden">The answer</h2>
-      <p class="statement" id="statement" aria-live="polite"></p>
-      <div class="season-wrap">
-        <p class="label">Closing cash at each month end, ₹ lakh</p>
-        <ol class="season" id="season" aria-label="Closing cash by month"></ol>
-      </div>
-    </section>
-
-    <section class="kpis" id="kpis" aria-label="Key figures"></section>
-
-    <section class="block" aria-labelledby="cashTitle">
-      <div class="block-head">
-        <h2 id="cashTitle">Cash through the season</h2>
-        <p class="note">Bars show each month's net cash flow. The line shows the balance carried forward. Below zero, the business has to borrow or raise funds.</p>
-      </div>
-      <div class="chart-box"><canvas id="cashChart" role="img" aria-label="Monthly net cash flow bars and closing cash line, October to September"></canvas></div>
-    </section>
-
-    <section class="block" aria-labelledby="flowTitle">
-      <div class="block-head">
-        <h2 id="flowTitle">Money in and money out</h2>
-        <p class="note">Inflows rise above the line and outflows fall below it, stacked by month. Click a legend item to hide it.</p>
-      </div>
-      <div class="chart-box"><canvas id="flowChart" role="img" aria-label="Stacked monthly cash inflows above zero and outflows below zero"></canvas></div>
-    </section>
-
-    <section class="block" aria-labelledby="stockTitle">
-      <div class="block-head">
-        <h2 id="stockTitle">Stock on hand</h2>
-        <p class="note" id="stockNote"></p>
-      </div>
-      <div class="chart-box short"><canvas id="stockChart" role="img" aria-label="Tonnes procured and dispatched by month, with stock held at month end"></canvas></div>
-    </section>
-
-    <section class="block" aria-labelledby="wfTitle">
-      <div class="block-head">
-        <h2 id="wfTitle">What one tonne earns</h2>
-        <p class="note" id="wfNote"></p>
-      </div>
-      <div class="chart-box tall"><canvas id="wfChart" role="img" aria-label="Waterfall from selling price to net margin per tonne, in rupees"></canvas></div>
-    </section>
-
-    <section class="block" aria-labelledby="moveTitle">
-      <div class="block-head">
-        <h2 id="moveTitle">What moves the margin</h2>
-        <p class="note">Change in net margin per tonne against the current case, from the workbook's own scenarios. The buyer-delay bar uses one month of interest, as the workbook does; see the checks below.</p>
-      </div>
-      <div class="chart-box"><canvas id="torChart" role="img" aria-label="Change in net margin per tonne for each scenario"></canvas></div>
-    </section>
-
-    <section class="block" aria-labelledby="sensTitle">
-      <div class="block-head">
-        <h2 id="sensTitle">Sensitivity</h2>
-        <p class="note">Each cell recalculates from the current inputs. Click a cell to make its price and loss, or its volume, the live case. The outlined cell is the current case.</p>
-      </div>
-      <div id="sensTables"></div>
-    </section>
-
-    <section class="block" aria-labelledby="checksTitle">
-      <div class="block-head">
-        <h2 id="checksTitle">Checks against the workbook</h2>
-        <p class="note">The workbook's sheets count some things two ways. These differences are where that happens. They are not arithmetic errors, but each one changes the answer slightly.</p>
-      </div>
-      <div style="overflow-x:auto"><table class="checks" id="checksTable"></table></div>
-    </section>
-
-    <footer class="foot">
-      <p>Built from StrawSetu_Cost_and_CashFlow_Model.xlsx. The calculations reproduce the workbook's formulas and were checked against it on four different sets of inputs. Figures marked Deck come from the pitch deck as the workbook records them. Estimate values are placeholders to replace with real quotes. Figures are plans and projections, not results.</p>
-    </footer>
-  </main>
-</div>
-
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
-<script>
-/* StrawSetu Year-1 cost and cash-flow model.
-   A line-for-line port of the workbook's formulas (Assumptions, PerTonne, CashFlow, Sensitivity).
-   Rupee amounts are in ₹. Months run October (1) to September (12). */
-(function (root, factory) {
-  if (typeof module === "object" && module.exports) {
-    module.exports = factory();
-  } else {
-    root.StrawModel = factory();
-  }
-})(typeof self !== "undefined" ? self : this, function () {
-  "use strict";
-
-  var MONTHS = ["Oct", "Nov", "Dec", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep"];
-  var DECK_GROSS_MARGIN = 570;
-  var DECK_YEAR1_REVENUE = 27500000;
-  var SENS_LOSSES = [0.04, 0.08, 0.15, 0.25];
-  var SENS_PRICES = [2000, 2200, 2420, 2600, 2800];
-  var SENS_VOLUMES = [2500, 5000, 12500, 25000, 50000];
-
-  // Workbook input values (Assumptions sheet, yellow cells).
-  var DEFAULTS = {
-    price: 2420,          // B6  average selling price, ₹/t
-    soldT: 12500,         // B7  year-1 tonnes sold
-    feeRate: 150,         // B8  buyer storage fee, ₹/t/month
-    feeShare: 0.3,        // B9  share of stock paying the fee
-    carbonGross: 600,     // B10 carbon revenue per tonne sold (gross), ₹/t
-    carbonShare: 0.5,     // B11 share of carbon revenue realised in year 1
-    carbonMonth: 12,      // B12 month carbon income is received (1 = Oct, 12 = Sep)
-    loss: 0.04,           // B14 storage loss rate
-    iotCost: 3500,        // B15 IoT kit rent, ₹/kit/month
-    tPerKit: 275,         // B16 tonnes covered per kit
-    months: 5,            // B17 average months stock is held
-    baling: 700,          // B19 ₹/t
-    collect: 200,         // B20 ₹/t
-    transport: 250,       // B21 ₹/t
-    yard: 120,            // B22 ₹/t
-    insurance: 50,        // B23 ₹/t
-    delivery: 300,        // B24 ₹/t
-    borrowRate: 0.12,     // B26 cost of borrowing, per year
-    deposit: 0.25,        // B27 buyer upfront deposit
-    delay: 1,             // B28 buyer payment delay on the balance, months
-    team: 150000,         // B29 ₹/month
-    platform: 20000,      // B30 ₹/month
-    equity: 0,            // B31 equity or grant received in October, ₹
-    procShare: [0.6, 0.4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],       // row 38
-    dispShare: [0, 0.05, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.1, 0.05] // row 39
-  };
-
-  function sum(a) {
-    var s = 0;
-    for (var k = 0; k < a.length; k++) { s += a[k]; }
-    return s;
-  }
-
-  // Excel ROUNDUP(x, 0) for the non-negative values this model produces.
-  function roundUp(x) {
-    return Math.max(0, Math.ceil(x - 1e-9));
-  }
-
-  function copyInputs(overrides) {
-    var out = {};
-    var key;
-    for (key in DEFAULTS) {
-      if (Object.prototype.hasOwnProperty.call(DEFAULTS, key)) {
-        out[key] = Array.isArray(DEFAULTS[key]) ? DEFAULTS[key].slice() : DEFAULTS[key];
-      }
-    }
-    if (overrides) {
-      for (key in overrides) {
-        if (Object.prototype.hasOwnProperty.call(overrides, key)) {
-          out[key] = Array.isArray(overrides[key]) ? overrides[key].slice() : overrides[key];
-        }
-      }
-    }
-    return out;
-  }
-
-  // Problems that would make the workbook's formulas misbehave (returned as messages).
-  function validate(inp) {
-    var msgs = [];
-    if (!(inp.soldT > 0)) { msgs.push("Tonnes sold must be above zero."); }
-    if (!(inp.loss >= 0 && inp.loss < 0.9)) { msgs.push("Storage loss must be between 0% and 90%."); }
-    if (!(inp.tPerKit > 0)) { msgs.push("Tonnes per IoT kit must be above zero."); }
-    if (!(inp.months >= 0)) { msgs.push("Months held cannot be negative."); }
-    if (!(inp.delay >= 0 && inp.delay <= 6 && Math.floor(inp.delay) === inp.delay)) {
-      msgs.push("Payment delay must be a whole number of months from 0 to 6.");
-    }
-    if (!(inp.carbonMonth >= 1 && inp.carbonMonth <= 12 && Math.floor(inp.carbonMonth) === inp.carbonMonth)) {
-      msgs.push("Carbon income month must run from 1 (October) to 12 (September).");
-    }
-    if (!(inp.deposit >= 0 && inp.deposit <= 1)) { msgs.push("Buyer deposit must be between 0% and 100%."); }
-    return msgs;
-  }
-
-  function run(overrides) {
-    var i = copyInputs(overrides);
-    var n = 12;
-    var toProcure = i.soldT / (1 - i.loss);                          // B33
-
-    // ---- PerTonne sheet (₹ per tonne sold unless stated) ----
-    var pt = {};
-    pt.baling = i.baling;                                              // B6
-    pt.collect = i.collect;                                            // B7
-    pt.transport = i.transport;                                        // B8
-    pt.yard = i.yard;                                                  // B9
-    pt.insurance = i.insurance;                                        // B10
-    pt.iot = i.iotCost * i.months / i.tPerKit;                         // B11
-    pt.delivery = i.delivery;                                          // B12
-    pt.subtotal = pt.baling + pt.collect + pt.transport + pt.yard + pt.insurance + pt.iot + pt.delivery; // B13
-    pt.lossCost = pt.subtotal / (1 - i.loss) - pt.subtotal;            // B15
-    pt.costSellable = pt.subtotal + pt.lossCost;                       // B16
-    pt.interestWC = pt.subtotal * i.borrowRate * i.months / 12;        // B17
-    pt.totalCost = pt.costSellable + pt.interestWC;                    // B18
-    pt.price = i.price;                                                // B20
-    pt.grossMargin = i.price - pt.totalCost;                           // B21
-    pt.gmPct = pt.grossMargin / i.price;                               // B22
-    pt.deckGM = DECK_GROSS_MARGIN;                                     // B23
-    pt.diffDeck = pt.grossMargin - DECK_GROSS_MARGIN;                  // B24
-    pt.feeIncome = i.feeRate * i.months * i.feeShare;                  // B26
-    pt.carbonIncome = i.carbonGross * i.carbonShare;                   // B27
-    pt.marginIncl = pt.grossMargin + pt.feeIncome + pt.carbonIncome;   // B28
-    pt.overheadPerT = (i.team + i.platform) * 12 / i.soldT;            // B29
-    pt.netMargin = pt.marginIncl - pt.overheadPerT;                    // B30
-    pt.breakEvenPrice = pt.totalCost + pt.overheadPerT;                // B32
-    var beDenom = pt.grossMargin + pt.feeIncome;
-    pt.breakEvenTonnes = beDenom > 0 ? (i.team + i.platform) * 12 / beDenom : null; // B33
-    pt.revenueCheck = i.soldT * i.price;                               // B34
-
-    // ---- CashFlow sheet, monthly ----
-    var added = [], dispatched = [], closingStock = [], kits = [], procured = [], sales = [];
-    var m;
-    for (m = 0; m < n; m++) {
-      added[m] = toProcure * i.procShare[m] * (1 - i.loss);            // row 7
-      dispatched[m] = i.soldT * i.dispShare[m];                        // row 8
-      closingStock[m] = (m === 0 ? 0 : closingStock[m - 1]) + added[m] - dispatched[m]; // row 9
-      kits[m] = roundUp(closingStock[m] / i.tPerKit);                  // row 10
-      procured[m] = toProcure * i.procShare[m];                        // row 11
-      sales[m] = dispatched[m] * i.price;                              // row 13
-    }
-
-    var deposit = [], balance = [], feeIn = [], carbonIn = [], equityIn = [], totalIn = [];
-    var procCost = [], iotCost = [], deliveryCost = [], teamCost = [], interest = [];
-    var totalOut = [], net = [], opening = [], closing = [];
-    var procRowCost = i.baling + i.collect + i.transport + i.yard + i.insurance;
-    var teamMonthly = i.team + i.platform;
-
-    for (m = 0; m < n; m++) {
-      var monthNo = m + 1;
-      deposit[m] = m < n - 1 ? i.deposit * sales[m + 1] : 0;          // row 14
-      var cond = monthNo - i.delay >= 1 ? 1 : 0;
-      var idx = Math.max(1, monthNo - i.delay);
-      balance[m] = (1 - i.deposit) * cond * sales[idx - 1];          // row 15
-      feeIn[m] = closingStock[m] * i.feeRate * i.feeShare;            // row 16
-      carbonIn[m] = monthNo === i.carbonMonth ? i.soldT * i.carbonGross * i.carbonShare : 0; // row 17
-      equityIn[m] = m === 0 ? i.equity : 0;                           // row 18
-      totalIn[m] = deposit[m] + balance[m] + feeIn[m] + carbonIn[m] + equityIn[m]; // row 19
-      procCost[m] = procured[m] * procRowCost;                        // row 21
-      iotCost[m] = kits[m] * i.iotCost;                               // row 22
-      deliveryCost[m] = dispatched[m] * i.delivery;                   // row 23
-      teamCost[m] = teamMonthly;                                      // row 24
-      interest[m] = m === 0 ? 0 : Math.max(0, -closing[m - 1]) * i.borrowRate / 12; // row 25
-      totalOut[m] = procCost[m] + iotCost[m] + deliveryCost[m] + teamCost[m] + interest[m]; // row 26
-      net[m] = totalIn[m] - totalOut[m];                              // row 28
-      opening[m] = m === 0 ? 0 : closing[m - 1];                      // row 29
-      closing[m] = opening[m] + net[m];                               // row 30
-    }
-
-    // ---- Summary block (CashFlow rows 33 to 42) ----
-    var totalSales = sum(sales);
-    var lowest = closing[0], lowestIdx = 0;
-    for (m = 1; m < n; m++) {
-      if (closing[m] < lowest) { lowest = closing[m]; lowestIdx = m; }
-    }
-    var buyerOwed = (1 - i.deposit) * totalSales - sum(balance);
-    var stockAtCost = closingStock[n - 1] * pt.costSellable;
-    var summary = {
-      totalSales: totalSales,                                          // B33
-      lowestCash: lowest,                                              // B34
-      lowestMonth: MONTHS[lowestIdx],                                  // B35
-      peakFunding: Math.max(0, -lowest),                               // B36
-      closingSep: closing[n - 1],                                      // B37
-      unsoldStock: closingStock[n - 1],                                // B38
-      buyerOwed: buyerOwed,                                            // B39
-      stockAtCost: stockAtCost,                                        // B40
-      interestPaid: sum(interest),                                     // B41
-      profitProxy: closing[n - 1] + buyerOwed + stockAtCost            // B42
-    };
-
-    // ---- Sensitivity sheet ----
-    var t1 = { losses: SENS_LOSSES, prices: SENS_PRICES, values: [] };
-    var r, c;
-    for (r = 0; r < SENS_LOSSES.length; r++) {
-      var row1 = [];
-      for (c = 0; c < SENS_PRICES.length; c++) {
-        row1.push(SENS_PRICES[c] - pt.subtotal / (1 - SENS_LOSSES[r]) - pt.interestWC);
-      }
-      t1.values.push(row1);
-    }
-    var t2 = { volumes: SENS_VOLUMES, prices: SENS_PRICES, values: [] };
-    for (r = 0; r < SENS_VOLUMES.length; r++) {
-      var row2 = [];
-      for (c = 0; c < SENS_PRICES.length; c++) {
-        row2.push(SENS_PRICES[c] - pt.totalCost + pt.feeIncome + pt.carbonIncome - teamMonthly * 12 / SENS_VOLUMES[r]);
-      }
-      t2.values.push(row2);
-    }
-    var base = pt.netMargin;
-    var t3 = [
-      { name: "Base case", value: base },
-      { name: "Baling cost +20%", value: base - i.baling * 0.2 / (1 - i.loss) },
-      { name: "Transport + delivery +20%", value: base - (i.transport + i.delivery) * 0.2 / (1 - i.loss) },
-      { name: "Buyers pay 2 months late (extra interest)", value: base - pt.subtotal / (1 - i.loss) * i.borrowRate / 12 },
-      { name: "No carbon income", value: base - pt.carbonIncome },
-      { name: "No storage fee income", value: base - pt.feeIncome },
-      { name: "Price falls 10%", value: base - i.price * 0.1 }
-    ];
-    for (r = 0; r < t3.length; r++) { t3[r].delta = t3[r].value - base; }
-
-    // ---- Cross-checks between the sheets (for the dashboard's checks panel) ----
-    var tonneMonths = sum(closingStock);
-    var checks = {
-      impliedHolding: i.soldT > 0 ? tonneMonths / i.soldT : null,       // months, from the cash flow
-      cfFeePerT: i.soldT > 0 ? sum(feeIn) / i.soldT : null,             // ₹/t, from the cash flow
-      perTonneFeePerT: pt.feeIncome,                                    // ₹/t, from PerTonne
-      iotPerTonneTotal: pt.iot * toProcure,                             // ₹, PerTonne basis
-      iotCashFlowTotal: sum(iotCost),                                   // ₹, CashFlow
-      deliveryPerTonneTotal: i.delivery * toProcure,                    // ₹, PerTonne basis
-      deliveryCashFlowTotal: sum(deliveryCost),                         // ₹, CashFlow
-      interestPerTonneTotal: pt.interestWC * i.soldT,                   // ₹, PerTonne basis
-      interestCashFlowTotal: sum(interest),                             // ₹, CashFlow
-      impliedDeckPrice: DECK_YEAR1_REVENUE / i.soldT,                   // ₹/t
-      deckRevenue: DECK_YEAR1_REVENUE,
-      minClosingStock: Math.min.apply(null, closingStock),
-      procShareSum: sum(i.procShare),
-      dispShareSum: sum(i.dispShare),
-      profitProxyAdjusted: summary.profitProxy - i.equity,
-      lateMonthInterestPerT: pt.subtotal / (1 - i.loss) * i.borrowRate / 12 // one month, as the workbook applies it
-    };
-
-    return {
-      inputs: i,
-      toProcure: toProcure,
-      perTonne: pt,
-      monthly: {
-        added: added, dispatched: dispatched, closingStock: closingStock, kits: kits,
-        procured: procured, sales: sales, deposit: deposit, balance: balance, feeIn: feeIn,
-        carbonIn: carbonIn, equityIn: equityIn, totalIn: totalIn, procCost: procCost,
-        iotCost: iotCost, deliveryCost: deliveryCost, teamCost: teamCost, interest: interest,
-        totalOut: totalOut, net: net, opening: opening, closing: closing
-      },
-      summary: summary,
-      sensitivity: { t1: t1, t2: t2, t3: t3 },
-      checks: checks,
-      months: MONTHS.slice()
-    };
-  }
-
-  return {
-    MONTHS: MONTHS,
-    DEFAULTS: DEFAULTS,
-    SENS_LOSSES: SENS_LOSSES,
-    SENS_PRICES: SENS_PRICES,
-    SENS_VOLUMES: SENS_VOLUMES,
-    DECK_GROSS_MARGIN: DECK_GROSS_MARGIN,
-    DECK_YEAR1_REVENUE: DECK_YEAR1_REVENUE,
-    copyInputs: copyInputs,
-    validate: validate,
-    run: run,
-    sum: sum
-  };
-});
-
-</script>
-<script>
-(function () {
-  "use strict";
-  var M = window.StrawModel;
-  var MONTHS = M.MONTHS;
-  var MONTH_FULL = ["October", "November", "December", "January", "February", "March", "April", "May", "June", "July", "August", "September"];
-  var KEY = "strawsetu-cost-dashboard-v1";
-  var reduceMotion = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
-  var state = { inputs: M.copyInputs() };
-  var refs = {};
-  var charts = {};
-  var renderQueued = false;
-  var saveTimer = null;
-  var chartsOk = typeof window.Chart !== "undefined";
-
-  var GROUPS = [
-    { title: "Sales and carbon", fields: [
-      { key: "price", label: "Selling price, premium dry bale", kind: "rupee", unit: "₹ per tonne", min: 1500, max: 3500, step: 10, source: "Deck", slider: true },
-      { key: "soldT", label: "Tonnes sold in year 1", kind: "rupee", unit: "tonnes", min: 1000, max: 30000, step: 250, source: "Deck target", slider: true },
-      { key: "feeRate", label: "Buyer storage fee", kind: "rupee", unit: "₹ per tonne per month", min: 0, max: 400, step: 5, source: "Deck" },
-      { key: "feeShare", label: "Share of stock that pays the storage fee", kind: "pct", unit: "% of stock", min: 0, max: 100, step: 1, source: "Estimate", slider: true },
-      { key: "carbonGross", label: "Carbon revenue, gross", kind: "rupee", unit: "₹ per tonne sold", min: 0, max: 1500, step: 10, source: "Deck", slider: true },
-      { key: "carbonShare", label: "Share of carbon revenue received in year 1", kind: "pct", unit: "% of carbon revenue", min: 0, max: 100, step: 1, source: "Estimate", slider: true },
-      { key: "carbonMonth", label: "Month carbon income arrives", kind: "select", source: "Estimate", options: [[1, "Oct"], [2, "Nov"], [3, "Dec"], [4, "Jan"], [5, "Feb"], [6, "Mar"], [7, "Apr"], [8, "May"], [9, "Jun"], [10, "Jul"], [11, "Aug"], [12, "Sep"]] }
-    ] },
-    { title: "Storage", fields: [
-      { key: "loss", label: "Storage loss", kind: "pct", unit: "% of tonnes procured", min: 0, max: 40, step: 0.5, source: "Deck target; open stacks lose 15 to 25%", slider: true },
-      { key: "months", label: "Average months stock is held", kind: "num1", unit: "months", min: 1, max: 12, step: 0.5, source: "Estimate", slider: true },
-      { key: "iotCost", label: "IoT kit rent", kind: "rupee", unit: "₹ per kit per month", min: 0, max: 10000, step: 100, source: "Deck, illustrative rate" },
-      { key: "tPerKit", label: "Tonnes covered per IoT kit", kind: "rupee", unit: "tonnes", min: 50, max: 600, step: 5, source: "Deck midpoint" }
-    ] },
-    { title: "Cost per tonne procured", fields: [
-      { key: "baling", label: "Baling, including raking, twine and CHC fee", kind: "rupee", unit: "₹ per tonne", min: 0, max: 1500, step: 10, source: "Estimate", slider: true },
-      { key: "collect", label: "Farm-gate collection and loading", kind: "rupee", unit: "₹ per tonne", min: 0, max: 600, step: 10, source: "Estimate" },
-      { key: "transport", label: "Transport from farm to hub", kind: "rupee", unit: "₹ per tonne", min: 0, max: 800, step: 10, source: "Estimate", slider: true },
-      { key: "yard", label: "Hub yard, plinth and covers", kind: "rupee", unit: "₹ per tonne", min: 0, max: 500, step: 10, source: "Estimate" },
-      { key: "insurance", label: "Insurance", kind: "rupee", unit: "₹ per tonne", min: 0, max: 300, step: 5, source: "Estimate" },
-      { key: "delivery", label: "Delivery to buyer", kind: "rupee", unit: "₹ per tonne", min: 0, max: 1000, step: 10, source: "Estimate", slider: true }
-    ] },
-    { title: "Cash timing and overheads", fields: [
-      { key: "deposit", label: "Buyer upfront deposit", kind: "pct", unit: "% of each dispatch, paid a month ahead", min: 0, max: 100, step: 1, source: "Deck", slider: true },
-      { key: "delay", label: "Buyer payment delay on the balance", kind: "select", source: "Estimate", options: [[0, "0 months (pay on delivery)"], [1, "1 month"], [2, "2 months"], [3, "3 months"], [4, "4 months"], [5, "5 months"], [6, "6 months"]] },
-      { key: "borrowRate", label: "Cost of borrowing", kind: "pct", unit: "% a year", min: 0, max: 30, step: 0.5, source: "Estimate", slider: true },
-      { key: "team", label: "Team and field staff", kind: "rupee", unit: "₹ per month", min: 0, max: 600000, step: 5000, source: "Estimate", slider: true },
-      { key: "platform", label: "Platform, WhatsApp and admin", kind: "rupee", unit: "₹ per month", min: 0, max: 100000, step: 1000, source: "Estimate" },
-      { key: "equity", label: "Equity or grant received in October", kind: "rupee", unit: "₹", min: 0, max: 50000000, step: 100000, source: "Set to actual funding", slider: true }
-    ] }
-  ];
-
-  var PRESETS = [
-    { id: "base", label: "Workbook base", over: {} },
-    { id: "loss25", label: "Open stacks, 25% loss", over: { loss: 0.25 } },
-    { id: "price2200", label: "Deck blended price, ₹2,200", over: { price: 2200 } },
-    { id: "nocarbon", label: "No carbon income", over: { carbonShare: 0 } },
-    { id: "late2", label: "Buyers pay 2 months late", over: { delay: 2 } }
-  ];
-
-  var INR = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 0 });
-  function roundDp(x, d) { var f = Math.pow(10, d); return Math.round(Math.abs(x) * f + 1e-7) / f; }
-  function rupees(v) { var s = "₹" + INR.format(Math.round(Math.abs(v))); return v < 0 ? "−" + s : s; }
-  function plainInt(v) { var s = INR.format(Math.round(Math.abs(v))); return v < 0 ? "−" + s : s; }
-  function crore(v) { return (v < 0 ? "−" : "") + "₹" + roundDp(v / 1e7, 2).toFixed(2) + " crore"; }
-  function lakh(v) { return (v < 0 ? "−" : "") + "₹" + roundDp(v / 1e5, 2).toFixed(2) + " lakh"; }
-  function lakhPlain(v) { return (v < 0 ? "−" : "") + roundDp(v / 1e5, 1).toFixed(1); }
-  function pct(v, d) { var dd = d == null ? 1 : d; return (v < 0 ? "−" : "") + roundDp(v * 100, dd).toFixed(dd) + "%"; }
-  function num(v, d) { var dd = d == null ? 1 : d; return (v < 0 ? "−" : "") + roundDp(v, dd).toFixed(dd); }
-
-  function $(id) { return document.getElementById(id); }
-  function setText(id, text) { var el = $(id); if (el) { el.textContent = text; } }
-
-  function saveState() {
-    try {
-      window.localStorage.setItem(KEY, JSON.stringify(state.inputs));
-      setText("savedNote", "Your changes are kept in this browser.");
-    } catch (e) {
-      setText("savedNote", "");
-    }
-  }
-  function loadState() {
-    try {
-      var raw = window.localStorage.getItem(KEY);
-      if (raw) {
-        state.inputs = M.copyInputs(JSON.parse(raw));
-        setText("savedNote", "Your saved changes are loaded.");
-      }
-    } catch (e) {
-      state.inputs = M.copyInputs();
-    }
-  }
-  function scheduleSave() {
-    clearTimeout(saveTimer);
-    saveTimer = setTimeout(saveState, 300);
-  }
-  function scheduleRender() {
-    if (renderQueued) { return; }
-    renderQueued = true;
-    window.requestAnimationFrame(function () { renderQueued = false; render(); });
-  }
-
-  function toDisplay(f, v) { return f.kind === "pct" ? v * 100 : v; }
-  function fromDisplay(f, v) { return f.kind === "pct" ? v / 100 : v; }
-  function decimalsFor(f) { return f.kind === "pct" ? 1 : (f.kind === "num1" ? 1 : 0); }
-
-  function setValue(key, value) {
-    state.inputs[key] = value;
-    syncControl(key);
-    scheduleRender();
-    scheduleSave();
-  }
-  function syncControl(key) {
-    var r = refs[key];
-    if (!r) { return; }
-    var v = state.inputs[key];
-    var f = r.field;
-    var display = toDisplay(f, v);
-    if (r.number && document.activeElement !== r.number) { r.number.value = String(Number(display.toFixed(decimalsFor(f)))); }
-    if (r.range) { r.range.value = String(display); }
-    if (r.select) { r.select.value = String(v); }
-  }
-  function syncAllControls() {
-    Object.keys(refs).forEach(syncControl);
-    for (var i = 0; i < 12; i++) {
-      var p = $("proc-" + i), d = $("disp-" + i);
-      if (p) { p.value = String(Number((state.inputs.procShare[i] * 100).toFixed(1))); }
-      if (d) { d.value = String(Number((state.inputs.dispShare[i] * 100).toFixed(1))); }
-    }
-    updateShareTotals();
-    updatePresetButtons();
-  }
-
-  function buildField(f) {
-    var wrap = document.createElement("div");
-    wrap.className = "field";
-    var head = document.createElement("div");
-    head.className = "field-head";
-    var label = document.createElement("label");
-    label.htmlFor = "in-" + f.key;
-    label.textContent = f.label;
-    var src = document.createElement("span");
-    src.className = "src" + (f.source === "Deck" ? " deck" : "");
-    src.textContent = f.source;
-    head.appendChild(label);
-    head.appendChild(src);
-    wrap.appendChild(head);
-    var body = document.createElement("div");
-    body.className = "field-body";
-    var ref = { field: f };
-    if (f.kind === "select") {
-      var sel = document.createElement("select");
-      sel.id = "in-" + f.key;
-      f.options.forEach(function (o) { sel.add(new Option(o[1], String(o[0]))); });
-      sel.addEventListener("change", function () { setValue(f.key, Number(sel.value)); });
-      body.appendChild(sel);
-      ref.select = sel;
-    } else {
-      if (f.slider) {
-        var range = document.createElement("input");
-        range.type = "range";
-        range.min = String(f.min);
-        range.max = String(f.max);
-        range.step = String(f.step);
-        range.setAttribute("aria-label", f.label + " slider");
-        range.addEventListener("input", function () {
-          setValue(f.key, fromDisplay(f, Number(range.value)));
-        });
-        body.appendChild(range);
-        ref.range = range;
-      }
-      var num = document.createElement("input");
-      num.type = "number";
-      num.id = "in-" + f.key;
-      num.min = String(f.min);
-      num.max = String(f.max);
-      num.step = String(f.step);
-      num.inputMode = "decimal";
-      num.addEventListener("input", function () {
-        var raw = Number(num.value);
-        if (num.value === "" || !isFinite(raw)) { return; }
-        setValue(f.key, fromDisplay(f, raw));
-      });
-      body.appendChild(num);
-      ref.number = num;
-      var unit = document.createElement("span");
-      unit.className = "unit";
-      unit.textContent = f.unit;
-      body.appendChild(unit);
-    }
-    wrap.appendChild(body);
-    refs[f.key] = ref;
-    return wrap;
-  }
-
-  function buildRail() {
-    var root = $("controls");
-    root.innerHTML = "";
-    GROUPS.forEach(function (g) {
-      var sec = document.createElement("section");
-      sec.className = "group";
-      var h = document.createElement("h3");
-      h.textContent = g.title;
-      sec.appendChild(h);
-      g.fields.forEach(function (f) { sec.appendChild(buildField(f)); });
-      root.appendChild(sec);
-    });
-    var pr = $("presets");
-    pr.innerHTML = "";
-    PRESETS.forEach(function (p) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "preset";
-      b.dataset.preset = p.id;
-      b.textContent = p.label;
-      b.addEventListener("click", function () {
-        state.inputs = M.copyInputs(p.over);
-        syncAllControls();
-        render();
-        saveState();
-      });
-      pr.appendChild(b);
-    });
-    buildTiming("procGrid", "proc", "procShare");
-    buildTiming("dispGrid", "disp", "dispShare");
-  }
-
-  function buildTiming(gridId, prefix, arrayKey) {
-    var grid = $(gridId);
-    grid.innerHTML = "";
-    for (var i = 0; i < 12; i++) {
-      (function (idx) {
-        var cell = document.createElement("div");
-        var lab = document.createElement("label");
-        lab.htmlFor = prefix + "-" + idx;
-        lab.textContent = MONTHS[idx];
-        var inp = document.createElement("input");
-        inp.type = "number";
-        inp.id = prefix + "-" + idx;
-        inp.min = "0";
-        inp.max = "100";
-        inp.step = "0.5";
-        inp.addEventListener("input", function () {
-          var raw = Number(inp.value);
-          if (inp.value === "" || !isFinite(raw)) { return; }
-          state.inputs[arrayKey][idx] = raw / 100;
-          updateShareTotals();
-          scheduleRender();
-          scheduleSave();
-        });
-        cell.appendChild(lab);
-        cell.appendChild(inp);
-        grid.appendChild(cell);
-      })(i);
-    }
-  }
-
-  function updateShareTotals() {
-    var ps = M.sum(state.inputs.procShare), ds = M.sum(state.inputs.dispShare);
-    var pEl = $("procTotal"), dEl = $("dispTotal");
-    if (pEl) {
-      pEl.textContent = "Total " + pct(ps, 1) + (Math.abs(ps - 1) < 1e-6 ? "" : ", should be 100%");
-      pEl.className = "share-total" + (Math.abs(ps - 1) < 1e-6 ? "" : " bad");
-    }
-    if (dEl) {
-      dEl.textContent = "Total " + pct(ds, 1) + (Math.abs(ds - 1) < 1e-6 ? "" : ", should be 100%");
-      dEl.className = "share-total" + (Math.abs(ds - 1) < 1e-6 ? "" : " bad");
-    }
-  }
-
-  function updatePresetButtons() {
-    var buttons = document.querySelectorAll(".preset");
-    buttons.forEach(function (b) {
-      var p = PRESETS.filter(function (x) { return x.id === b.dataset.preset; })[0];
-      var expected = M.copyInputs(p.over);
-      var same = Object.keys(expected).every(function (k) {
-        var a = expected[k], c = state.inputs[k];
-        if (Array.isArray(a)) { return a.length === c.length && a.every(function (v, i) { return Math.abs(v - c[i]) < 1e-9; }); }
-        return Math.abs(Number(a) - Number(c)) < 1e-9;
-      });
-      b.setAttribute("aria-pressed", same ? "true" : "false");
-    });
-  }
-
-  function colours() {
-    var cs = getComputedStyle(document.documentElement);
-    function g(n) { return cs.getPropertyValue(n).trim(); }
-    return {
-      paper: g("--paper"), card: g("--card"), ink: g("--ink"), ink2: g("--ink-2"), rule: g("--rule"),
-      forest: g("--forest"), ember: g("--ember"), straw: g("--straw"), sage: g("--sage"),
-      iot: g("--c-iot"), deliv: g("--c-deliv"), team: g("--c-team"), intr: g("--c-int"), equity: g("--c-equity")
-    };
-  }
-
-  var valueLabels = {
-    id: "valueLabels",
-    afterDatasetsDraw: function (chart) {
-      var o = chart.options.plugins.valueLabels;
-      if (!o || !o.enabled || !o.text) { return; }
-      var ds = chart.data.datasets[o.dataset];
-      if (!ds) { return; }
-      var meta = chart.getDatasetMeta(o.dataset);
-      var horizontal = chart.options.indexAxis === "y";
-      var ctx = chart.ctx;
-      ctx.save();
-      ctx.font = "600 13px Inter, Arial, sans-serif";
-      ctx.fillStyle = o.color;
-      meta.data.forEach(function (el, i) {
-        var text = o.text[i];
-        if (!text || !el) { return; }
-        if (horizontal) {
-          var neg = ds.data[i] < 0;
-          ctx.textAlign = neg ? "right" : "left";
-          ctx.textBaseline = "middle";
-          ctx.fillText(text, el.x + (neg ? -6 : 6), el.y);
-        } else {
-          ctx.textAlign = "center";
-          ctx.textBaseline = "bottom";
-          ctx.fillText(text, el.x, el.y - 4);
-        }
-      });
-      ctx.restore();
-    }
-  };
-
-  var pointNotes = {
-    id: "pointNotes",
-    afterDatasetsDraw: function (chart) {
-      var o = chart.options.plugins.pointNotes;
-      if (!o || !o.notes || !o.notes.length) { return; }
-      var ctx = chart.ctx;
-      ctx.save();
-      ctx.font = "600 13px Inter, Arial, sans-serif";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "bottom";
-      o.notes.forEach(function (n) {
-        var el = chart.getDatasetMeta(n.dataset).data[n.index];
-        if (!el) { return; }
-        var v = chart.data.datasets[n.dataset].data[n.index];
-        var below = v < 0;
-        ctx.fillStyle = n.color;
-        ctx.textBaseline = below ? "top" : "bottom";
-        ctx.fillText(n.text, el.x, el.y + (below ? 10 : -10));
-      });
-      ctx.restore();
-    }
-  };
-
-  function baseOptions(c) {
-    return {
-      responsive: true,
-      maintainAspectRatio: false,
-      animation: reduceMotion ? false : { duration: 450 },
-      interaction: { mode: "index", intersect: false },
-      plugins: {
-        legend: { position: "bottom", labels: { color: c.ink2, boxWidth: 12, boxHeight: 12, usePointStyle: false } },
-        tooltip: { backgroundColor: c.card, titleColor: c.ink, bodyColor: c.ink, borderColor: c.rule, borderWidth: 1, padding: 10 }
-      },
-      scales: {
-        x: { grid: { display: false }, ticks: { color: c.ink2 }, border: { color: c.rule } },
-        y: { grid: { color: c.rule }, ticks: { color: c.ink2 }, border: { display: false } }
-      }
-    };
-  }
-
-  function createCharts() {
-    if (!chartsOk) { return; }
-    var c = colours();
-    window.Chart.defaults.color = c.ink2;
-    window.Chart.defaults.font.family = "Inter, Arial, sans-serif";
-    window.Chart.defaults.borderColor = c.rule;
-
-    var o1 = baseOptions(c);
-    o1.plugins.tooltip.callbacks = { label: function (ctx) { return ctx.dataset.label + ": " + lakh(ctx.parsed.y * 1e5); } };
-    o1.scales.y.title = { display: true, text: "₹ lakh", color: c.ink2 };
-    o1.plugins.pointNotes = { notes: [] };
-    charts.cash = new window.Chart($("cashChart"), { type: "bar", data: { labels: MONTHS, datasets: [] }, options: o1, plugins: [pointNotes] });
-
-    var o2 = baseOptions(c);
-    o2.scales.x.stacked = true;
-    o2.scales.y.stacked = true;
-    o2.plugins.tooltip.callbacks = { label: function (ctx) { return ctx.dataset.label + ": " + lakh(ctx.parsed.y * 1e5); } };
-    o2.scales.y.title = { display: true, text: "₹ lakh (in above zero, out below)", color: c.ink2 };
-    charts.flow = new window.Chart($("flowChart"), { type: "bar", data: { labels: MONTHS, datasets: [] }, options: o2 });
-
-    var o3 = baseOptions(c);
-    o3.plugins.tooltip.callbacks = { label: function (ctx) { return ctx.dataset.label + ": " + plainInt(ctx.parsed.y) + " t"; } };
-    o3.scales.y.title = { display: true, text: "Tonnes", color: c.ink2 };
-    charts.stock = new window.Chart($("stockChart"), { type: "bar", data: { labels: MONTHS, datasets: [] }, options: o3 });
-
-    var o4 = baseOptions(c);
-    o4.indexAxis = "y";
-    o4.plugins.legend.display = false;
-    o4.plugins.valueLabels = { enabled: true, dataset: 1, text: [], color: c.ink };
-    o4.plugins.tooltip.callbacks = { label: function (ctx) { return (charts.wf && charts.wf.options.plugins.valueLabels.text[ctx.dataIndex]) || ""; } };
-    o4.scales.x.stacked = true;
-    o4.scales.y.stacked = true;
-    o4.scales.x.suggestedMin = 0;
-    o4.scales.x.suggestedMax = 2800;
-    o4.scales.x.title = { display: true, text: "₹ per tonne sold", color: c.ink2 };
-    o4.scales.y.grid = { display: false };
-    o4.scales.y.ticks.autoSkip = false;
-    charts.wf = new window.Chart($("wfChart"), { type: "bar", data: { labels: [], datasets: [] }, options: o4, plugins: [valueLabels] });
-
-    var o5 = baseOptions(c);
-    o5.indexAxis = "y";
-    o5.plugins.legend.display = false;
-    o5.plugins.tooltip.callbacks = { label: function (ctx) { return "Change: " + rupees(ctx.parsed.x) + " a tonne"; } };
-    o5.plugins.valueLabels = { enabled: true, dataset: 0, text: [], color: c.ink };
-    o5.scales.x.title = { display: true, text: "₹ per tonne against the current case", color: c.ink2 };
-    o5.scales.x.suggestedMin = -420;
-    o5.scales.x.suggestedMax = 80;
-    o5.scales.y.grid = { display: false };
-    charts.tor = new window.Chart($("torChart"), { type: "bar", data: { labels: [], datasets: [] }, options: o5, plugins: [valueLabels] });
-  }
-
-  function destroyCharts() {
-    Object.keys(charts).forEach(function (k) { charts[k].destroy(); });
-    charts = {};
-  }
-
-  function lakhs(arr) { return arr.map(function (v) { return v / 1e5; }); }
-
-  function updateCharts(R, lowestIdx, peak) {
-    if (!chartsOk || !charts.cash) { return; }
-    var c = colours();
-    var m = R.monthly;
-
-    charts.cash.data.datasets = [
-      { type: "bar", label: "Net cash flow", data: lakhs(m.net), backgroundColor: m.net.map(function (v) { return v >= 0 ? c.forest : c.ember; }), borderRadius: 4, maxBarThickness: 40, order: 2 },
-      { type: "line", label: "Closing cash", data: lakhs(m.closing), borderColor: c.ink, backgroundColor: c.ink, borderWidth: 2, pointRadius: 3.5, pointHoverRadius: 5, tension: 0, order: 1, fill: false }
-    ];
-    charts.cash.options.plugins.pointNotes.notes = peak > 0
-      ? [{ dataset: 1, index: lowestIdx, text: "Peak need " + crore(peak), color: c.ember }]
-      : [];
-    charts.cash.update();
-
-    var buyerPayments = m.deposit.map(function (v, i) { return v + m.balance[i]; });
-    charts.flow.data.datasets = [
-      { label: "Buyer payments", data: lakhs(buyerPayments), backgroundColor: c.forest, stack: "s", borderRadius: 2 },
-      { label: "Storage fees", data: lakhs(m.feeIn), backgroundColor: c.straw, stack: "s", borderRadius: 2 },
-      { label: "Carbon income", data: lakhs(m.carbonIn), backgroundColor: c.sage, stack: "s", borderRadius: 2 },
-      { label: "Equity or grant", data: lakhs(m.equityIn), backgroundColor: c.equity, stack: "s", borderRadius: 2 },
-      { label: "Procurement and transport", data: lakhs(m.procCost.map(function (v) { return -v; })), backgroundColor: c.ember, stack: "s", borderRadius: 2 },
-      { label: "IoT kit rent", data: lakhs(m.iotCost.map(function (v) { return -v; })), backgroundColor: c.iot, stack: "s", borderRadius: 2 },
-      { label: "Delivery to buyers", data: lakhs(m.deliveryCost.map(function (v) { return -v; })), backgroundColor: c.deliv, stack: "s", borderRadius: 2 },
-      { label: "Team and admin", data: lakhs(m.teamCost.map(function (v) { return -v; })), backgroundColor: c.team, stack: "s", borderRadius: 2 },
-      { label: "Interest", data: lakhs(m.interest.map(function (v) { return -v; })), backgroundColor: c.intr, stack: "s", borderRadius: 2 }
-    ];
-    charts.flow.update();
-
-    charts.stock.data.datasets = [
-      { type: "bar", label: "Tonnes procured", data: m.procured, backgroundColor: c.sage, borderRadius: 3, order: 2 },
-      { type: "bar", label: "Tonnes dispatched", data: m.dispatched, backgroundColor: c.forest, borderRadius: 3, order: 2 },
-      { type: "line", label: "Stock held at month end", data: m.closingStock, borderColor: c.ink, backgroundColor: c.ink, borderWidth: 2, pointRadius: 3, tension: 0, order: 1, fill: false }
-    ];
-    charts.stock.update();
-
-    var P = R.perTonne;
-    var steps = [
-      { label: "Selling price", kind: "total", value: P.price, color: c.ink },
-      { label: "Baling", kind: "cost", value: P.baling },
-      { label: "Collection", kind: "cost", value: P.collect },
-      { label: "Transport", kind: "cost", value: P.transport },
-      { label: "Hub yard", kind: "cost", value: P.yard },
-      { label: "Insurance", kind: "cost", value: P.insurance },
-      { label: "IoT kits", kind: "cost", value: P.iot },
-      { label: "Delivery", kind: "cost", value: P.delivery },
-      { label: "Storage loss", kind: "cost", value: P.lossCost },
-      { label: "Interest", kind: "cost", value: P.interestWC },
-      { label: "Gross margin", kind: "total", value: P.grossMargin, color: c.forest },
-      { label: "Storage fee", kind: "add", value: P.feeIncome },
-      { label: "Carbon", kind: "add", value: P.carbonIncome },
-      { label: "Overheads", kind: "cost", value: P.overheadPerT, color: c.team },
-      { label: "Net margin", kind: "total", value: P.netMargin, color: c.forest }
-    ];
-    var running = 0, base = [], vals = [], cols = [], texts = [], labels = [];
-    steps.forEach(function (s) {
-      labels.push(s.label);
-      if (s.kind === "total") {
-        base.push(0); vals.push(s.value); cols.push(s.color); texts.push(rupees(s.value));
-        running = s.value;
-      } else if (s.kind === "cost") {
-        var colour = s.color || c.ember;
-        running = running - s.value;
-        base.push(running); vals.push(s.value); cols.push(colour); texts.push("−" + rupees(s.value).replace("₹", "₹"));
-      } else {
-        base.push(running); vals.push(s.value); cols.push(c.sage); texts.push("+" + rupees(s.value));
-        running = running + s.value;
-      }
-    });
-    charts.wf.data.labels = labels;
-    charts.wf.data.datasets = [
-      { label: "Base", data: base, backgroundColor: "rgba(0,0,0,0)", borderWidth: 0, stack: "w" },
-      { label: "₹ per tonne", data: vals, backgroundColor: cols, borderRadius: 3, stack: "w" }
-    ];
-    charts.wf.options.plugins.valueLabels.text = texts;
-    charts.wf.options.plugins.valueLabels.color = c.ink;
-    charts.wf.update();
-
-    var sc = R.sensitivity.t3.slice(1).slice().sort(function (a, b) { return a.delta - b.delta; });
-    charts.tor.data.labels = sc.map(function (s) { return s.name; });
-    charts.tor.data.datasets = [
-      { label: "Change in net margin", data: sc.map(function (s) { return s.delta; }), backgroundColor: sc.map(function (s) { return s.delta < 0 ? c.ember : c.forest; }), borderRadius: 3 }
-    ];
-    charts.tor.options.plugins.valueLabels.text = sc.map(function (s) { return rupees(s.delta); });
-    charts.tor.update();
-  }
-
-  function mixHex(a, b, t) {
-    function p(h) { h = h.replace("#", ""); return [0, 2, 4].map(function (i) { return parseInt(h.substr(i, 2), 16); }); }
-    var A = p(a), B = p(b);
-    var out = A.map(function (v, i) { return Math.round(v + (B[i] - v) * t); });
-    return "#" + out.map(function (v) { return v.toString(16).padStart(2, "0"); }).join("");
-  }
-  function luminance(hex) {
-    var h = hex.replace("#", "");
-    var rgb = [0, 2, 4].map(function (i) { var v = parseInt(h.substr(i, 2), 16) / 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); });
-    return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
-  }
-  function hexOf(token) {
-    var v = getComputedStyle(document.documentElement).getPropertyValue(token).trim();
-    return /^#[0-9a-fA-F]{6}$/.test(v) ? v : null;
-  }
-
-  function updateSensitivity(R) {
-    var c = colours();
-    var paper = hexOf("--paper") || "#F4F5F0";
-    var forest = hexOf("--forest") || "#2E4D3A";
-    var ember = hexOf("--ember") || "#B5472E";
-    var ink = hexOf("--ink") || "#14201A";
-    var card = hexOf("--card") || "#FBFBF8";
-    var S = R.sensitivity, I = R.inputs;
-    var maxAbs = 1;
-    [S.t1.values, S.t2.values].forEach(function (grid) {
-      grid.forEach(function (row) { row.forEach(function (v) { maxAbs = Math.max(maxAbs, Math.abs(v)); }); });
-    });
-    function cellStyle(v) {
-      var t = Math.min(1, Math.abs(v) / maxAbs) * 0.85;
-      var bg = mixHex(paper, v >= 0 ? forest : ember, t);
-      var txt = luminance(bg) > 0.3 ? ink : card;
-      return "background:" + bg + ";color:" + txt + ";";
-    }
-    function gridHtml(caption, rowLabels, colLabels, values, rowFmt, colFmt, onPick, isCurrent) {
-      var html = '<table class="heat"><caption>' + caption + '</caption><thead><tr><th scope="col"></th>';
-      colLabels.forEach(function (cl) { html += '<th scope="col">' + colFmt(cl) + "</th>"; });
-      html += "</tr></thead><tbody>";
-      values.forEach(function (row, r) {
-        html += '<tr><th scope="row">' + rowFmt(rowLabels[r]) + "</th>";
-        row.forEach(function (v, cIdx) {
-          var cur = isCurrent(r, cIdx) ? "true" : "false";
-          var label = rupees(v) + " a tonne. " + rowFmt(rowLabels[r]) + ", " + colFmt(colLabels[cIdx]) + ". Use this case.";
-          html += '<td><button type="button" data-r="' + r + '" data-c="' + cIdx + '" aria-current="' + cur + '" aria-label="' + label.replace(/"/g, "&quot;") + '" style="' + cellStyle(v) + '">' + plainInt(v) + "</button></td>";
-        });
-        html += "</tr>";
-      });
-      html += "</tbody></table>";
-      return { html: html, onPick: onPick };
-    }
-    var t1 = gridHtml(
-      "Gross margin per tonne, ₹, by storage loss (rows) and selling price (columns)",
-      M.SENS_LOSSES, M.SENS_PRICES, S.t1.values,
-      function (x) { return pct(x, 0); },
-      function (x) { return "₹" + INR.format(x); },
-      null,
-      function (r, c2) { return Math.abs(M.SENS_LOSSES[r] - I.loss) < 1e-9 && M.SENS_PRICES[c2] === I.price; }
-    );
-    var t2 = gridHtml(
-      "Net margin per tonne, ₹, by tonnes sold a year (rows) and selling price (columns)",
-      M.SENS_VOLUMES, M.SENS_PRICES, S.t2.values,
-      function (x) { return INR.format(x) + " t"; },
-      function (x) { return "₹" + INR.format(x); },
-      null,
-      function (r, c2) { return M.SENS_VOLUMES[r] === I.soldT && M.SENS_PRICES[c2] === I.price; }
-    );
-    var holder = $("sensTables");
-    holder.innerHTML = '<div>' + t1.html + '</div><div style="margin-top:28px">' + t2.html + "</div>";
-    holder.querySelectorAll("button[data-r]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var r = Number(b.dataset.r), cc = Number(b.dataset.c);
-        var table = b.closest("table");
-        var isFirst = table === holder.querySelector("table");
-        if (isFirst) {
-          state.inputs.loss = M.SENS_LOSSES[r];
-          state.inputs.price = M.SENS_PRICES[cc];
-        } else {
-          state.inputs.soldT = M.SENS_VOLUMES[r];
-          state.inputs.price = M.SENS_PRICES[cc];
-        }
-        syncAllControls();
-        render();
-        saveState();
-      });
-    });
-    return c;
-  }
-
-  function diffStatus(a, b) {
-    var scale = Math.max(Math.abs(a), Math.abs(b), 1);
-    return Math.abs(a - b) <= 0.01 * scale;
-  }
-
-  function updateChecks(R) {
-    var C = R.checks, S = R.summary, P = R.perTonne, I = R.inputs;
-    var rows = [];
-    var sales = P.revenueCheck, deck = C.deckRevenue;
-    rows.push({
-      name: "Year-1 sales value",
-      a: crore(sales) + " at " + rupees(I.price) + " a tonne",
-      b: crore(deck) + " deck target",
-      status: diffStatus(sales, deck) ? ["Matches", "ok"] : ["Differs by " + lakh(sales - deck) + "; the deck implies " + rupees(C.impliedDeckPrice) + " a tonne", "differs"]
-    });
-    var holdA = I.months, holdB = C.impliedHolding;
-    rows.push({
-      name: "Months stock is held",
-      a: num(holdA, 1) + " months, as entered",
-      b: num(holdB, 1) + " months, from monthly stock",
-      status: Math.abs(holdA - holdB) < 0.05 ? ["Matches", "ok"] : ["Differs. Storage fees are " + rupees(P.feeIncome) + " a tonne here and " + rupees(C.cfFeePerT) + " in the cash flow", "differs"]
-    });
-    rows.push({
-      name: "IoT monitoring cost",
-      a: lakh(C.iotPerTonneTotal) + ", from " + rupees(P.iot) + " a tonne",
-      b: lakh(C.iotCashFlowTotal) + ", from monthly kit counts",
-      status: diffStatus(C.iotPerTonneTotal, C.iotCashFlowTotal) ? ["Matches", "ok"] : ["Differs by " + lakh(C.iotCashFlowTotal - C.iotPerTonneTotal) + "; kits are rounded up each month", "differs"]
-    });
-    rows.push({
-      name: "Delivery to buyers",
-      a: lakh(C.deliveryPerTonneTotal) + ", on all tonnes procured",
-      b: lakh(C.deliveryCashFlowTotal) + ", on tonnes dispatched",
-      status: diffStatus(C.deliveryPerTonneTotal, C.deliveryCashFlowTotal) ? ["Matches", "ok"] : ["Differs by " + lakh(C.deliveryPerTonneTotal - C.deliveryCashFlowTotal) + "; the per-tonne view is more cautious", "differs"]
-    });
-    rows.push({
-      name: "Interest",
-      a: lakh(C.interestPerTonneTotal) + ", on all cost for the average holding",
-      b: lakh(C.interestCashFlowTotal) + ", on negative cash only",
-      status: diffStatus(C.interestPerTonneTotal, C.interestCashFlowTotal) ? ["Matches", "ok"] : ["Differs by " + lakh(Math.abs(C.interestPerTonneTotal - C.interestCashFlowTotal)) + "; the two methods are not reconciled", "differs"]
-    });
-    rows.push({
-      name: "Buyer-delay scenario",
-      a: rupees(C.lateMonthInterestPerT) + " a tonne for one month of interest, as calculated",
-      b: rupees(2 * C.lateMonthInterestPerT) + " a tonne for two months, as labelled",
-      status: ["Label and formula disagree", "differs"]
-    });
-    rows.push({
-      name: "Year-1 profit proxy",
-      a: crore(S.profitProxy) + ", includes equity entered",
-      b: crore(C.profitProxyAdjusted) + ", without equity",
-      status: I.equity > 0 ? ["Overstated by the equity entered", "differs"] : ["Matches while no equity is entered", "ok"]
-    });
-    rows.push({
-      name: "Year-1 tonnes",
-      a: "12,500 t, typed into the workbook",
-      b: "5,000 acres × 2.5 t = 12,500 t",
-      status: ["Typed in, not calculated", "open"]
-    });
-    var shareOk = Math.abs(C.procShareSum - 1) < 1e-6 && Math.abs(C.dispShareSum - 1) < 1e-6;
-    rows.push({
-      name: "Monthly shares",
-      a: "Procurement " + pct(C.procShareSum, 1) + ", dispatch " + pct(C.dispShareSum, 1),
-      b: "Each should total 100%",
-      status: shareOk ? ["Matches", "ok"] : ["Does not total 100%", "differs"]
-    });
-    var minStock = C.minClosingStock;
-    rows.push({
-      name: "Stock never runs short",
-      a: "Lowest month-end stock " + plainInt(minStock) + " t",
-      b: "Zero or more",
-      status: minStock >= -1e-6 ? ["Matches", "ok"] : ["Dispatch exceeds stock in at least one month", "differs"]
-    });
-    rows.push({
-      name: "Carbon price basis",
-      a: rupees(I.carbonGross) + " a tonne, as entered",
-      b: "Before or after the farmer share?",
-      status: ["Open question, from the workbook note", "open"]
-    });
-    var html = '<thead><tr><th scope="col">Check</th><th scope="col">This model</th><th scope="col">Compared with</th><th scope="col">Result</th></tr></thead><tbody>';
-    rows.forEach(function (r) {
-      html += '<tr><td class="name">' + r.name + "</td><td>" + r.a + "</td><td>" + r.b + '</td><td class="status ' + r.status[1] + '">' + r.status[0] + "</td></tr>";
-    });
-    html += "</tbody>";
-    $("checksTable").innerHTML = html;
-  }
-
-  function firstPositiveAfter(closing, idx) {
-    for (var m = idx + 1; m < closing.length; m++) { if (closing[m] >= 0) { return m; } }
-    return -1;
-  }
-
-  function updateStatement(R) {
-    var S = R.summary, close = R.monthly.closing;
-    var lowestIdx = MONTHS.indexOf(S.lowestMonth);
-    var text;
-    if (S.peakFunding > 0) {
-      var pos = firstPositiveAfter(close, lowestIdx);
-      var turn = pos >= 0 ? "Cash turns positive in " + MONTH_FULL[pos] + "." : "Cash stays negative for the rest of the year.";
-      var end = S.closingSep >= 0
-        ? "The year closes with " + crore(S.closingSep) + " in hand."
-        : "The year closes still owing " + crore(-S.closingSep) + ".";
-      text = "The plan needs " + crore(S.peakFunding) + " of working capital at its lowest point, in " + MONTH_FULL[lowestIdx] + ". " + turn + " " + end;
-    } else {
-      text = "No outside funding is needed. The lowest cash balance is " + crore(S.lowestCash) + " in " + MONTH_FULL[lowestIdx] + ", and the year closes with " + crore(S.closingSep) + ".";
-    }
-    setText("statement", text);
-    return lowestIdx;
-  }
-
-  function updateSeason(R) {
-    var close = R.monthly.closing;
-    var S = R.summary;
-    var lowestIdx = MONTHS.indexOf(S.lowestMonth);
-    var ol = $("season");
-    ol.innerHTML = "";
-    close.forEach(function (v, i) {
-      var li = document.createElement("li");
-      li.className = (v >= 0 ? "pos" : "neg") + (i === lowestIdx && S.peakFunding > 0 ? " trough" : "");
-      li.setAttribute("aria-label", MONTHS[i] + ": " + lakh(v) + " closing cash");
-      var m = document.createElement("span");
-      m.className = "m";
-      m.textContent = MONTHS[i];
-      var val = document.createElement("span");
-      val.className = "v";
-      val.textContent = lakhPlain(v);
-      li.appendChild(m);
-      li.appendChild(val);
-      ol.appendChild(li);
-    });
-  }
-
-  function updateKpis(R) {
-    var P = R.perTonne, S = R.summary, I = R.inputs;
-    var headroom = P.price - P.breakEvenPrice;
-    var headText = headroom >= 0
-      ? rupees(headroom) + " a tonne below the selling price, with no carbon or storage-fee income."
-      : rupees(-headroom) + " a tonne above the selling price. Sales alone do not cover costs.";
-    var items = [
-      { k: "Gross margin per tonne", v: rupees(P.grossMargin), s: pct(P.gmPct) + " of the selling price, after storage loss and finance." },
-      { k: "Net margin per tonne", v: rupees(P.netMargin), s: pct(P.netMargin / P.price) + " of the selling price, after storage fees, carbon and overheads." },
-      { k: "Break-even price per tonne", v: rupees(P.breakEvenPrice), s: headText },
-      { k: "Interest paid in year 1", v: lakh(S.interestPaid), s: "Charged on the months when cash is negative." }
-    ];
-    var box = $("kpis");
-    box.innerHTML = "";
-    items.forEach(function (it) {
-      var d = document.createElement("div");
-      d.className = "kpi";
-      d.innerHTML = '<p class="k"></p><p class="v"></p><p class="s"></p>';
-      d.querySelector(".k").textContent = it.k;
-      d.querySelector(".v").textContent = it.v;
-      d.querySelector(".s").textContent = it.s;
-      box.appendChild(d);
-    });
-    setText("stockNote", "");
-    setText("wfNote", "From the selling price to net margin, one tonne sold. Costs are red; income is green.");
-  }
-
-  function updateStockNote(R) {
-    var cs = R.monthly.closingStock;
-    var peakIdx = 0;
-    for (var k = 1; k < cs.length; k++) { if (cs[k] > cs[peakIdx]) { peakIdx = k; } }
-    var unsold = cs[cs.length - 1];
-    var tail = Math.abs(unsold) < 0.5
-      ? "All stock is sold by the end of September."
-      : plainInt(unsold) + " tonnes are still unsold at the end of September.";
-    setText("stockNote", "Peak stock is " + plainInt(cs[peakIdx]) + " tonnes at the end of " + MONTH_FULL[peakIdx] + ". " + tail);
-  }
-
-  function setMessages(errors, warnings) {
-    var box = $("messages");
-    box.innerHTML = "";
-    errors.forEach(function (e) { var p = document.createElement("p"); p.textContent = e; box.appendChild(p); });
-    warnings.forEach(function (w) { var p = document.createElement("p"); p.className = "warn"; p.textContent = w; box.appendChild(p); });
-  }
-
-  function hideResults(hide) {
-    ["kpis", "season", "sensTables", "checksTable"].forEach(function (id) {
-      var el = $(id);
-      if (el) { el.style.display = hide ? "none" : ""; }
-    });
-  }
-
-  function render() {
-    var inputs = state.inputs;
-    var errors = M.validate(inputs);
-    var warnings = [];
-    var ps = M.sum(inputs.procShare), ds = M.sum(inputs.dispShare);
-    if (Math.abs(ps - 1) > 1e-6) { warnings.push("Procurement shares total " + pct(ps, 1) + ". They should total 100%."); }
-    if (Math.abs(ds - 1) > 1e-6) { warnings.push("Dispatch shares total " + pct(ds, 1) + ". They should total 100%."); }
-    setMessages(errors, warnings);
-    updateShareTotals();
-    updatePresetButtons();
-    if (errors.length) {
-      setText("statement", "Fix the inputs flagged on the left to see the results.");
-      hideResults(true);
-      return;
-    }
-    hideResults(false);
-    var R = M.run(inputs);
-    var lowestIdx = updateStatement(R);
-    updateKpis(R);
-    updateStockNote(R);
-    updateSeason(R);
-    updateSensitivity(R);
-    updateChecks(R);
-    updateCharts(R, lowestIdx, R.summary.peakFunding);
-  }
-
-  function resetAll() {
-    state.inputs = M.copyInputs();
-    try { window.localStorage.removeItem(KEY); } catch (e) { /* storage unavailable */ }
-    syncAllControls();
-    render();
-    setText("savedNote", "Reset to the workbook values.");
-  }
-
-  function boot() {
-    buildRail();
-    loadState();
-    syncAllControls();
-    if (!chartsOk) {
-      setText("savedNote", "Charts could not load. The figures and tables still update.");
-    }
-    createCharts();
-    render();
-    $("resetBtn").addEventListener("click", resetAll);
-    if (window.matchMedia) {
-      var mq = window.matchMedia("(prefers-color-scheme: dark)");
-      var onChange = function () { destroyCharts(); createCharts(); render(); };
-      if (mq.addEventListener) { mq.addEventListener("change", onChange); }
-      else if (mq.addListener) { mq.addListener(onChange); }
-    }
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", boot);
-  } else {
-    boot();
-  }
-})();
-</script>
+  <!-- ==================== APPLICATION JAVASCRIPT ==================== -->
+  <script src="script.js"></script>
 </body>
 </html>

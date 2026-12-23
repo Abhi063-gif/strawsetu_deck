@@ -1,0 +1,112 @@
+
+    :root {
+      --bg-canvas: #F6F8FC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #EEF2F9;
+      --text-primary: #0B162C;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+      --border-color: #DCE3F0;
+      --gold-accent: #D4A843;
+      --gold-soft: rgba(212, 168, 67, 0.14);
+      --chart-grid: rgba(15, 23, 42, 0.08);
+      --chart-text: #475569;
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #071021;
+      --bg-card: #0F1D38;
+      --bg-subtle: #152647;
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --border-color: #233863;
+      --gold-accent: #F2C96B;
+      --gold-soft: rgba(242, 201, 107, 0.14);
+      --chart-grid: rgba(226, 232, 240, 0.1);
+      --chart-text: #CBD5E1;
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Inter', system-ui, sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .exec-card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      transition: background-color 0.25s ease, border-color 0.25s ease;
+    }
+
+    .exec-subtle {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+    }
+
+    .text-sec { color: var(--text-secondary); }
+    .text-mut { color: var(--text-muted); }
+    .border-var { border-color: var(--border-color); }
+
+    .slide {
+      display: none;
+      animation: slideFade 0.25s ease-out;
+    }
+    .slide.active {
+      display: block;
+    }
+    @keyframes slideFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulseCrimson {
+      0%, 100% { filter: drop-shadow(0 0 6px rgba(239, 68, 68, 0.7)); }
+      50% { filter: drop-shadow(0 0 18px rgba(239, 68, 68, 1)); }
+    }
+    .pulse-crit { animation: pulseCrimson 1.2s infinite; }
+
+    /* Custom range slider */
+    input[type="range"] {
+      accent-color: #D4A843;
+      cursor: pointer;
+    }
+
+    /* Map state hover */
+    .map-state {
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .map-state:hover {
+      filter: brightness(1.15);
+    }
+
+    /* Print Stylesheet: 16:9 Clean Landscape Slides */
+    @media print {
+      @page {
+        size: 16in 9in;
+        margin: 0.35in;
+      }
+      body {
+        background: #FFFFFF !important;
+        color: #0B162C !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+      .no-print { display: none !important; }
+      main { padding: 0 !important; max-width: 100% !important; }
+      .slide {
+        display: block !important;
+        page-break-after: always;
+        break-after: page;
+        margin-bottom: 0 !important;
+        box-shadow: none !important;
+      }
+      .slide:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+    }
+  
